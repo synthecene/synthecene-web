@@ -1,0 +1,11 @@
+.worktrees/
+.claude/worktrees/
+.codesign-state.json
+.mcp.json
+.claude/synthdeck-wait
+.claude/settings.local.json
+.agents/plugins/synthecene/
+.agents/hooks.json
+.agents/skills
+.agents/synthdeck-wait
+
