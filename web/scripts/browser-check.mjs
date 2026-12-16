@@ -58,16 +58,10 @@ need(Number(await cur.evaluate((e) => getComputedStyle(e).fontWeight)) >= 600, '
 await page.click('nav a[href="/about"]');
 await page.waitForTimeout(150);
 need(await page.evaluate(() => document.activeElement?.tagName === 'H1'), 'focus should move to the h1 after navigation');
-// waitlist flow against the stub
+// Products is a placeholder for now (the waitlist form is kept in the code but not shown)
 await page.goto(origin + '/products');
-await page.getByLabel('Email').fill('not-an-email');
-await page.getByRole('button', { name: 'Join the waitlist' }).click();
-await page.waitForTimeout(200);
-need((await page.locator('input[type=email]').getAttribute('aria-invalid')) === 'true', 'invalid email must set aria-invalid');
-need(Boolean(await page.locator('input[type=email]').getAttribute('aria-describedby')), 'invalid email must be linked to its message with aria-describedby');
-await page.getByLabel('Email').fill('Jane@Example.com');
-await page.getByRole('button', { name: 'Join the waitlist' }).click();
-await page.getByText('Thanks, you are on the list.').waitFor({ timeout: 3000 }).catch(() => problems.push('success message did not appear'));
+need((await page.locator('main').innerText()).includes('Coming soon'), 'Products should say Coming soon');
+need((await page.locator('input[type=email]').count()) === 0, 'no email form should be shown');
 // 320 px reflow
 await page.close();
 page = await open({ width: 320, height: 640 });

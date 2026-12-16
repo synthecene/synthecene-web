@@ -89,9 +89,9 @@ describe('page metadata', () => {
     await go('/contact');
     expect(el.querySelector('a[href="mailto:info@synthecene.ai"]')).not.toBeNull();
     await go('/products');
-    expect(el.querySelectorAll('mat-card').length).toBe(3);
-    expect(el.querySelectorAll('mat-card a').length).toBe(0);
-    expect(el.querySelector('app-waitlist-form')).not.toBeNull();
+    expect(el.querySelector('h1')?.textContent).toBe('Products');
+    expect(el.querySelector('main')?.textContent).toContain('Coming soon');
+    expect(el.querySelector('app-waitlist-form')).toBeNull();
     await go('/products/synthdeck');
     expect(el.querySelector('h1')?.textContent).toBe('Page not found');
     await go('/');
