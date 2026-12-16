@@ -94,3 +94,15 @@ Round 1: one isolated sonnet reviewer, base `f49aca7`, head `fb2c383c376434d7f98
 Reviewer follow-ups: alert when the waitlist is full (30), no real-Sheets boundary test (31). The sandbox placeholder files are not part of the change.
 
 Confirming review of the fixes F1 and F4 (one isolated sonnet reviewer, base `fb2c383`, head sent and reviewed `2e806300d03738283dbab3d7c219e681ff0540c9`; the worktree held only ledger commits above it): `lgtm`, no blocking finding. Both defects confirmed fixed (every mention of the cap matches the code; the pattern test compares flags). One non-blocking defect, real, confirmed by the orchestrator: two comments in `netlify/functions/lib/sheets.ts` (lines 26 and 85) still say "already holds MAX_ROWS rows" where the code stops at more than MAX_ROWS rows. Follow-up 32. The operator is asked (`Code Findings · Round 3`).
+
+## Review of the retry and boundary tests (step 19)
+
+One isolated sonnet reviewer, base `2e80630`, head sent and reviewed `af04ce0c66486b9018dcfeb7619e0f2fe17a5169`; only ledger commits above it. Status `lgtm`, no blocking finding. Non-blocking findings:
+
+* **grid-range** (real risk, not confirmed against Google): the cap read asks for `Waitlist!A1:A1001`. A new sheet's tab has a 1000-row grid. If Google answers a read whose end row is past the grid with 400 instead of clamping it, every sign-up on a fresh tab would answer 502. Reading the whole column (`Waitlist!A:A`) avoids the question; the column cannot grow far past the cap, since the cap stops the writes.
+* **retry-docs** (real): docs/DEPLOYMENT.md and the design paragraph do not say the write is tried once more after a 401, and a logged 401 now means two in a row.
+* **retry-tests** (real gap): no test for a 401 on the append itself (where "stored once" matters most), none for a 401 from the token endpoint, none that a non-401 error is not retried.
+* **test-title** (cosmetic): the `it.each` title `%s answers %i` formats the column array, not the status.
+* **deadline** (real, minor, rare): with the retry, one request can make up to six Google calls of 5 s each (30 s) against Netlify's 10 s default limit; a shared overall deadline would bound it.
+
+Reviewer follow-ups: the token cache is shared by concurrent requests (a 401 in one can discard a fresh token of another: only an extra fetch); no log marker tells a retried 401 or a token-endpoint 401 apart.
