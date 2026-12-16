@@ -48,3 +48,5 @@ Triage answered at step 19 (item 01MA0529Z7YT3RBVK9SA5NFG8B): t11, t12, t14, t16
 37 and 38: triage not yet asked; they are asked with the final triage before the merge approval.
 39. BUG, found by the review of the round 4 fixes (step 19): docs/DEPLOYMENT.md's "list is full" bullet does not say the cap counts column A (README and the design paragraph do). Documentation wording only. Confirmed. disposition: fix now (Code Findings round 5, operator's own answer); item: none: fixed in this run (7a2468c)
 40. FEAT, found by the review of the round 4 fixes: each sign-up downloads up to 1001 cells of column A; a bounded read would be cheaper if the grid-size worry proves unfounded. A known trade-off, not a defect. item:
+41. BUG, found by the last review (step 19): docs/DEPLOYMENT.md contradicted itself about which rows the cap counts. Blocking in that review. disposition: fix in this run; item: none: fixed in this run
+42. METHOD, found by the last review: no test of the handler's "timeout" log path with a real TimeoutError. disposition: fix in this run; item: none: fixed in this run

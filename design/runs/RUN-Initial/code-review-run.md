@@ -110,3 +110,13 @@ Reviewer follow-ups: the token cache is shared by concurrent requests (a 401 in 
 ## Review of the round 4 fixes and the t26 fix (step 19)
 
 One isolated sonnet reviewer, base `af04ce0`, head sent and reviewed `b108f3911d9125723d2d56e5c6da4df3a9191965`; only ledger commits above it. Status `lgtm`, no blocking finding. The whole-column read, the docs about the 401 retry, the new retry tests and the `finally` in the destroy test are confirmed. One non-blocking finding, a document wording gap (follow-up 39): docs/DEPLOYMENT.md's "list is full" bullet does not say the cap counts column A (README and the design paragraph do). Reviewer follow-up: the whole-column read downloads up to 1001 cells per sign-up, a known trade-off (follow-up 40, not a defect). The operator is asked (`Code Findings · Round 5`) and, separately, about the request time limit (follow-up 36).
+
+## Last review (shared time budget), and its confirming review (step 19)
+
+One isolated sonnet reviewer, base `b108f39`, head sent and reviewed `7a2468cc9f950d2f10acffc320222581a5b23baa`; only ledger commits above it. Status `changes-needed`: one blocking finding and one non-blocking.
+
+* **F1, blocking** (documentation, confirmed by the orchestrator): docs/DEPLOYMENT.md said an empty cell inside column A counts and, in the same sentence, that a row with only B and C filled does not. The count is the position of the last filled cell in column A, so a row in the middle with an empty A counts. Reworded.
+* **F2** (non-blocking, real): a test title claimed more than the test checks. Narrowed.
+* Reviewer follow-up: no test of the handler's "timeout" log path with a real TimeoutError. Added (it fails when the budget check is removed), so it is fixed in this run.
+
+Fix commit `584b725`: the three above. Checks: root 57 tests, typecheck. A confirming review follows.
