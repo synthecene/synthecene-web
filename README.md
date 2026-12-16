@@ -60,14 +60,15 @@ One-time setup by a person, in Netlify and at the DNS host. No step needs a secr
 3. Google: create a service account (no project role), a private Google Sheet with a tab named `Waitlist`, and share
    the sheet with the service account's address as Editor. Columns are `A` time (ISO 8601), `B` email, `C` source page.
    Put a header row in the first row; the function appends below it.
-4. In Netlify set these variables, scoped to the Production context and the Functions runtime (never Builds, never
-   Deploy Previews): `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `WAITLIST_SHEET_ID` and `NETLIFY_SITE_NAME`
-   (the site's Netlify name, which lets the function accept requests from deploy previews). See `.env.example`.
+4. In Netlify set these variables, all scoped to the Functions runtime (never Builds): `GOOGLE_SERVICE_ACCOUNT_EMAIL`,
+   `GOOGLE_PRIVATE_KEY` and `WAITLIST_SHEET_ID` in the Production context only (never Deploy Previews), and
+   `NETLIFY_SITE_NAME` (the site's Netlify name) in all contexts, which lets the function accept requests from deploy
+   previews. See `.env.example`.
 5. Check a deploy preview: the site loads on every route by direct URL, and
    `GET /.netlify/functions/waitlist` answers `405`.
 
-   Deploy previews have no Google credentials on purpose, so the waitlist form on a preview answers `502` and stores
-   nothing. Test a real sign-up on production only.
+   Deploy previews have no Google credentials on purpose, so the waitlist form on a preview answers `502` (`403` if
+   `NETLIFY_SITE_NAME` is not set for previews) and stores nothing. Test a real sign-up on production only.
 
 ## The waitlist
 

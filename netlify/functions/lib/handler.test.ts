@@ -200,5 +200,6 @@ describe("waitlist handler", () => {
     });
     const slow = setup({ fetch: timeout as unknown as typeof fetch });
     expect((await slow.handler(post(good))).status).toBe(502);
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).toContain('"timeout"');
   });
 });

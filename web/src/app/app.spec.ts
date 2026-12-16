@@ -54,6 +54,34 @@ describe('App navigation', () => {
     expect(document.activeElement?.tagName).toBe('H1');
     expect(document.activeElement?.textContent).toBe('About');
   });
+
+  it('leaves focus alone on the first navigation', async () => {
+    const { go } = await setup();
+    await go('/about');
+    await new Promise((r) => setTimeout(r, 20));
+    expect(document.activeElement?.tagName).not.toBe('H1');
+  });
+
+  it('leaves focus alone when only the query or the fragment changes', async () => {
+    const { go, el } = await setup();
+    await go('/about');
+    const brand = el.querySelector<HTMLElement>('a.brand')!;
+    brand.focus();
+    await go('/about?x=1');
+    await go('/about?x=1#top');
+    await new Promise((r) => setTimeout(r, 20));
+    expect(document.activeElement).toBe(brand);
+  });
+
+  it('does not move focus after the page is destroyed', async () => {
+    const { go, fixture } = await setup();
+    await go('/');
+    await go('/about');
+    fixture.destroy();
+    document.body.focus();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(document.activeElement?.tagName).not.toBe('H1');
+  });
 });
 
 describe('page metadata', () => {

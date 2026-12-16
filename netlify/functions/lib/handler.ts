@@ -78,7 +78,7 @@ export function createHandler(deps: Deps) {
         normaliseSource(source),
       ], deps.now());
     } catch (e) {
-      console.error("sheets_error", e instanceof SheetsError ? e.status : 0);
+      console.error("sheets_error", e instanceof SheetsError ? e.status : e instanceof DOMException && e.name === "TimeoutError" ? "timeout" : "network");
       return json(502, false, "Could not save. Please try again.");
     }
     return json(200, true);

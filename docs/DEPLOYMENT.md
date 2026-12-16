@@ -69,22 +69,29 @@ When the value is stored in Netlify, **delete the downloaded JSON file** (and em
 
 ### 2.2 Environment variables
 
-Site configuration, Environment variables. Create these four. For each, set the **scope to Functions only** and the
-**context to Production** (not Builds, not Deploy Previews, not Branch deploys, not Local development). Mark the private
-key as secret ("contains secret values") if Netlify offers it.
+Site configuration, Environment variables. Create these four, all with the **scope Functions only** (not Builds). The
+context differs:
 
-| Variable | Value | Secret |
-|---|---|---|
-| `GOOGLE_SERVICE_ACCOUNT_EMAIL` | the service account's address (1.2, step 3) | no |
-| `GOOGLE_PRIVATE_KEY` | the `private_key` value (1.3) | **yes** |
-| `WAITLIST_SHEET_ID` | the sheet id (1.1, step 5) | no |
-| `NETLIFY_SITE_NAME` | the site's Netlify name (2.1, step 5) | no |
+* `GOOGLE_PRIVATE_KEY`, `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `WAITLIST_SHEET_ID`: **Production only** (not Deploy Previews,
+  not Branch deploys, not Local development). Mark the private key as secret ("contains secret values") if Netlify
+  offers it.
+* `NETLIFY_SITE_NAME`: **all contexts**. It is not a secret, and the function needs it in a deploy preview to accept the
+  preview's own address.
+
+| Variable | Value | Secret | Contexts |
+|---|---|---|---|
+| `GOOGLE_SERVICE_ACCOUNT_EMAIL` | the service account's address (1.2, step 3) | no | Production |
+| `GOOGLE_PRIVATE_KEY` | the `private_key` value (1.3) | **yes** | Production |
+| `WAITLIST_SHEET_ID` | the sheet id (1.1, step 5) | no | Production |
+| `NETLIFY_SITE_NAME` | the site's Netlify name (2.1, step 5) | no | all |
 
 `NETLIFY_SITE_NAME` lets the function accept requests from deploy previews of this site
-(`https://deploy-preview-<n>--<name>.netlify.app`). Without it only `https://synthecene.ai` is accepted.
+(`https://deploy-preview-<n>--<name>.netlify.app`). Without it a preview's form is refused with `403` before anything
+else happens; with it, the preview passes the origin check.
 
 Deploy previews and branch deploys get no Google credentials, by design: a preview must not be able to write into the
-real sheet. A sign-up made on a preview answers `502`. That is expected; test the form on production (section 4).
+real sheet. With `NETLIFY_SITE_NAME` set, a sign-up made on a preview answers `502` and stores nothing. That is
+expected; test the form on production (section 4).
 
 ### 2.3 Deploy
 
@@ -142,7 +149,8 @@ Do these in order. They need only a browser and a terminal.
 * **Remove someone from the list:** delete their row. People who write to `info@synthecene.ai` asking to be removed are
   removed within 14 days.
 * **The waitlist stopped storing sign-ups:** the function answers `502` and logs `sheets_error` and a status code in
-  Netlify's function log. `0` means a variable is missing or the key cannot be read; `401` or `400` means Google
+  Netlify's function log. `0` means a variable is missing or the key cannot be read; `timeout` means Google did not answer within 5 seconds;
+  `network` means the call failed before any answer; `401` or `400` means Google
   refused the key (rotated or deleted); `403` means the sheet is not shared with the service account, or the Sheets API
   is off; `404` means a wrong sheet id or no tab named `Waitlist`; `429` means Google's quota.
 * **Roll back:** in Netlify, Deploys, choose the last good deploy, Publish deploy.
