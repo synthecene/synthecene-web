@@ -77,10 +77,11 @@ describe('App navigation', () => {
     const { go, fixture } = await setup();
     await go('/');
     await go('/about');
+    const lookup = vi.spyOn(document, 'querySelector');
     fixture.destroy();
-    document.body.focus();
     await new Promise((r) => setTimeout(r, 20));
-    expect(document.activeElement?.tagName).not.toBe('H1');
+    expect(lookup).not.toHaveBeenCalledWith('main h1');
+    lookup.mockRestore();
   });
 });
 
