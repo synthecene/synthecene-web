@@ -80,3 +80,15 @@ the first-navigation and query/fragment focus tests were shown to fail on a regr
 ## Third confirming review (fix of the two round 2 defects)
 
 One isolated sonnet reviewer. Base `0a09ba1967062422c33c2d6c9e6ca621cc293586`, head sent and reviewed `656a426b6ebbe0b4b99ffebba5d62451d8ecc0bb` (equal to the branch code head; only ledger commits above it). Status `lgtm`, no blocking finding. The destroy test now fails when the `clearTimeout` on destroy is removed (also shown by the orchestrator by removing it); the `.env.example` header matches docs/DEPLOYMENT.md 2.2 and the README. One nit: the spy is not restored if the assertion throws (follow-up 26, not filed).
+
+## Review of the triage fixes (step 19, new code review of fb2c383)
+
+Round 1: one isolated sonnet reviewer, base `f49aca7`, head `fb2c383c376434d7f984a309faa4e3d66c1584b7` (equal to the sent head). Status `lgtm`, no blocking finding; five non-blocking findings:
+
+* **F1** (docs, real): the docs said the cap is 1000 rows, but the code stops at more than 1000 (header plus 1000 sign-ups). Fixed in 2e80630: one wording in README, docs/DEPLOYMENT.md, the design paragraph and the `MAX_ROWS` comment.
+* **F2** (not a defect): a 401 from Google empties the cache but that sign-up still answers 502. Follow-up 29.
+* **F3** (no fix needed): the cap counts column A only and is not atomic; best effort by design. Now said in the README.
+* **F4** (real, small): the email-pattern parity test compared the body, not the flags. Fixed in 2e80630; shown to fail with a flag added on one side.
+* **F5** (no fix needed): the title-width check rests on a measured constant (478 px) with a 6 px tolerance; the orchestrator showed it fails with another font.
+
+Reviewer follow-ups: alert when the waitlist is full (30), no real-Sheets boundary test (31). The sandbox placeholder files are not part of the change.
