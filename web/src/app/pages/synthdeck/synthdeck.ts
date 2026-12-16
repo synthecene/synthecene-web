@@ -6,6 +6,7 @@ import { WaitlistForm } from '../../waitlist/waitlist-form';
   imports: [WaitlistForm],
   template: `
     <div class="content">
+      <p class="kicker">03 — synthdeck</p>
       <h1 tabindex="-1">synthdeck</h1>
       <p class="lead">A human-centered portal for working with your agent swarms.</p>
       <p>

@@ -24,4 +24,11 @@ html {
   --mat-sys-outline-variant: #d9d9d9;
   --mat-sys-surface-container-lowest: #ffffff;
   --mat-sys-error: #b3261e;
+  // Square edges everywhere: no rounded buttons, cards or fields.
+  --mat-sys-corner-extra-small: 0;
+  --mat-sys-corner-small: 0;
+  --mat-sys-corner-medium: 0;
+  --mat-sys-corner-large: 0;
+  --mat-sys-corner-extra-large: 0;
+  --mat-sys-corner-full: 0;
 }

@@ -8,6 +8,7 @@ import { WaitlistForm } from '../../waitlist/waitlist-form';
   imports: [MatCardModule, RouterLink, WaitlistForm],
   template: `
     <div class="content">
+      <p class="kicker">02 — Products</p>
       <h1 tabindex="-1">Products</h1>
       <div class="cards">
         <mat-card appearance="outlined">
@@ -33,7 +34,8 @@ import { WaitlistForm } from '../../waitlist/waitlist-form';
     </div>
   `,
   styles: `
-    .cards { display: grid; gap: 1rem; }
+    .cards { display: grid; gap: 0; }
+    mat-card { --mat-card-outlined-outline-color: transparent; --mat-card-outlined-container-shape: 0; border-top: 1px solid var(--text); background: transparent; }
     mat-card-actions { padding: 0 1rem 1rem; }
     mat-card-header { padding-top: 0.5rem; }
   `,

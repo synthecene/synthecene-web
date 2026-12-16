@@ -33,10 +33,12 @@ export function startServer(port = 0) {
     res.writeHead(status, { ...headers, 'content-type': types[extname(file)] || 'application/octet-stream' });
     res.end(readFileSync(file));
   });
-  return new Promise((ok) => server.listen(port, '127.0.0.1', () => ok(server)));
+  // A string starting with / is a unix socket path (preview protocol); a number is a TCP port.
+  return new Promise((ok) => (typeof port === 'string' ? server.listen(port, () => ok(server)) : server.listen(port, '127.0.0.1', () => ok(server))));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const s = await startServer(Number(process.argv[2] || 8888));
-  console.log('serving', dist, 'on http://127.0.0.1:' + s.address().port);
+  const arg = process.argv[2] || '8888';
+  const s = await startServer(arg.startsWith('/') ? arg : Number(arg));
+  console.log('serving', dist, 'on', typeof s.address() === 'string' ? s.address() : 'http://127.0.0.1:' + s.address().port);
 }
