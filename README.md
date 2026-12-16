@@ -66,6 +66,9 @@ One-time setup by a person, in Netlify and at the DNS host. No step needs a secr
 5. Check a deploy preview: the site loads on every route by direct URL, and
    `GET /.netlify/functions/waitlist` answers `405`.
 
+   Deploy previews have no Google credentials on purpose, so the waitlist form on a preview answers `502` and stores
+   nothing. Test a real sign-up on production only.
+
 ## The waitlist
 
 `POST /.netlify/functions/waitlist` with JSON `{"email", "website", "source"}`. `website` is a hidden honeypot field that

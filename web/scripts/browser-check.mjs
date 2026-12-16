@@ -3,6 +3,7 @@ import { chromium } from 'playwright-core';
 import { readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
+import { get as httpGet } from 'node:http';
 import { startServer } from './serve-dist.mjs';
 
 function findChrome() {
@@ -85,7 +86,18 @@ for (const name of ['About', 'Products', 'Contact']) {
 // response headers
 const head = await (await fetch(origin + '/')).headers;
 need(/script-src 'self'/.test(head.get('content-security-policy') ?? ''), 'CSP header missing on the served site');
-const redirect = await fetch(origin + '/about', { headers: { host: 'www.synthecene.com' }, redirect: 'manual' }).catch(() => null);
+// Host redirects: fetch() cannot set Host, so use node:http. Each alias must 301 to https://synthecene.ai, keeping the path.
+const getWithHost = (host, path) => new Promise((ok, fail) => {
+  const req = httpGet({ host: '127.0.0.1', port: server.address().port, path, headers: { host } }, (res) => { res.resume(); ok(res); });
+  req.on('error', fail);
+});
+for (const host of ['www.synthecene.ai', 'synthecene.com', 'www.synthecene.com']) {
+  const res = await getWithHost(host, '/about').catch((e) => ({ statusCode: 0, headers: {}, error: String(e) }));
+  need(res.statusCode === 301 && res.headers.location === 'https://synthecene.ai/about',
+    `${host} must 301 to https://synthecene.ai/about, got ${res.statusCode} ${res.headers.location ?? res.error ?? ''}`);
+}
+const primary = await getWithHost('synthecene.ai', '/about').catch(() => ({ statusCode: 0 }));
+need(primary.statusCode === 200, 'synthecene.ai must serve the app, got ' + primary.statusCode);
 await browser.close(); server.close();
 need(foreign.size === 0, 'requests to other origins: ' + [...foreign].join(', '));
 const csp = messages.filter((m) => /Content Security Policy|Refused to/i.test(m));

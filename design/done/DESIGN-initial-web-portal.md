@@ -343,8 +343,10 @@ earlier one disagree, this one wins**.
   white, above the 3:1 that Part 2 requires for the edge of a control). The navigation has a black one-pixel rule with a
   two-pixel band under it in the logo's gold, green and teal. Links and buttons stay black; no accent colour is used for
   text. The nav name links to `/` and underlines on hover.
-* **Waitlist function.** Unchanged. It still accepts `/products/synthdeck` as a `source` value (harmless); the form now
-  sends `/products` only.
+* **Waitlist function.** `source` is now `/products` only (`/products/synthdeck` is stored as `unknown`), since that page is
+  gone. After code review round 1 the function also gives each Google call a 5 second timeout (a slow call answers 502),
+  and the in-memory limiter forgets quiet addresses. The honeypot field's HTML name is `hp-7c3e1f` so that browsers do not
+  autofill it; the JSON key stays `website`.
 * **Decisions superseded.** Decision 4 (the home "See our products" link) now reads as a button, not a text link. Decision
   5 and the route table lose `/products/synthdeck`.
 * **Evolution record.** `design/runs/RUN-Initial/evolve-site/` holds both rounds (generator scripts, `meta.json`,

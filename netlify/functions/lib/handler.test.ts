@@ -188,4 +188,17 @@ describe("waitlist handler", () => {
     expect(logged).not.toContain("PRIVATE KEY");
     expect(logged).toContain("sheets_error");
   });
+  it("gives each Google call a timeout signal, and answers 502 when one times out", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { handler, fetchMock } = setup();
+    expect((await handler(post(good))).status).toBe(200);
+    for (const call of fetchMock.mock.calls as unknown as [string, RequestInit][]) {
+      expect(call[1].signal).toBeInstanceOf(AbortSignal);
+    }
+    const timeout = vi.fn(async () => {
+      throw new DOMException("The operation timed out.", "TimeoutError");
+    });
+    const slow = setup({ fetch: timeout as unknown as typeof fetch });
+    expect((await slow.handler(post(good))).status).toBe(502);
+  });
 });

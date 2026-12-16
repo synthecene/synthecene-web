@@ -24,7 +24,7 @@ describe("validateEmail", () => {
 describe("normaliseSource", () => {
   it("keeps allowed sources and falls back to unknown", () => {
     expect(normaliseSource("/products")).toBe("/products");
-    expect(normaliseSource("/products/synthdeck")).toBe("/products/synthdeck");
+    expect(normaliseSource("/products/synthdeck")).toBe("unknown");
     expect(normaliseSource("=1+1")).toBe("unknown");
   });
 });

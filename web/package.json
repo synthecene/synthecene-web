@@ -32,8 +32,6 @@
     "@angular/build": "^22.2.6",
     "@angular/cli": "^22.2.6",
     "@angular/compiler-cli": "^22.2.0",
-    "@fontsource/inter": "^5.2.0",
-    "@fontsource/space-mono": "^5.3.1",
     "jsdom": "^30.0.0",
     "playwright-core": "^1.50.0",
     "prettier": "^3.8.1",

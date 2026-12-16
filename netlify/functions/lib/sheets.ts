@@ -2,6 +2,8 @@ import { createSign } from "node:crypto";
 
 export const SCOPE = "https://www.googleapis.com/auth/spreadsheets";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
+/** Each Google call gets this long; a hung call becomes a 502 instead of holding the function until Netlify cuts it off. */
+export const GOOGLE_TIMEOUT_MS = 5000;
 
 export interface SheetsEnv {
   GOOGLE_SERVICE_ACCOUNT_EMAIL?: string;
@@ -48,6 +50,7 @@ export async function appendRow(
 
   const tokenRes = await fetchFn(TOKEN_URL, {
     method: "POST",
+    signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
@@ -64,6 +67,7 @@ export async function appendRow(
     `?valueInputOption=RAW&insertDataOption=INSERT_ROWS`;
   const res = await fetchFn(url, {
     method: "POST",
+    signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
     body: JSON.stringify({ values: [row] }),
   });

@@ -13,9 +13,11 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const globToRe = (g) => new RegExp('^' + g.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$');
 
 export function startServer(port = 0) {
+  if (!existsSync(join(dist, 'index.html'))) throw new Error('No build found at ' + dist + '. Run `npm run build` first.');
   const server = createServer((req, res) => {
     const host = (req.headers.host || '').split(':')[0];
-    const url = decodeURIComponent((req.url || '/').split('?')[0]);
+    let url;
+    try { url = decodeURIComponent((req.url || '/').split('?')[0]); } catch { res.writeHead(400); return res.end(); }
     for (const r of toml.redirects ?? []) {
       const m = /^https:\/\/([^/]+)\/\*$/.exec(r.from);
       if (m && m[1] === host) { res.writeHead(r.status, { location: r.to.replace(':splat', url.slice(1)) }); return res.end(); }
