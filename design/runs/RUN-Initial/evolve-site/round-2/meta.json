@@ -1,0 +1,23 @@
+{
+  "round": 2,
+  "n": 4,
+  "bred_from": "round 1: C home, B products; drop rounded widgets",
+  "variants": {
+    "e": {
+      "name": "Crossover",
+      "about": "Round 1 C home (logo hero, colour band) with B products (serif headings, numbered kickers, rules). Everything square."
+    },
+    "f": {
+      "name": "Louder",
+      "about": "Push: a thicker colour band, a bigger logo, no serif; teal buttons and coloured card tops, all square edges."
+    },
+    "g": {
+      "name": "Hairline",
+      "about": "Simplify: colour shrinks to a 2px band under a black rule; outlined square button; serif headings. Nearly gray."
+    },
+    "h": {
+      "name": "Contours",
+      "about": "Wildcard: faint topographic contour lines behind the page, echoing the logo terrain; serif headings, teal square buttons."
+    }
+  }
+}

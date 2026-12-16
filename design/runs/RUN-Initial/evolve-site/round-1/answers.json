@@ -1,0 +1,11 @@
+{
+  "round": 1,
+  "ratings": {
+    "a": "Drop",
+    "b": "Like",
+    "c": "Like",
+    "d": "Drop"
+  },
+  "next": "Another round",
+  "comment": "I like C for the home page, B for the products. don't use those rounded widget things"
+}
