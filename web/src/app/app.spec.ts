@@ -78,10 +78,13 @@ describe('App navigation', () => {
     await go('/');
     await go('/about');
     const lookup = vi.spyOn(document, 'querySelector');
-    fixture.destroy();
-    await new Promise((r) => setTimeout(r, 20));
-    expect(lookup).not.toHaveBeenCalledWith('main h1');
-    lookup.mockRestore();
+    try {
+      fixture.destroy();
+      await new Promise((r) => setTimeout(r, 20));
+      expect(lookup).not.toHaveBeenCalledWith('main h1');
+    } finally {
+      lookup.mockRestore(); // also when the assertion fails, so the spy never reaches the next test
+    }
   });
 });
 
