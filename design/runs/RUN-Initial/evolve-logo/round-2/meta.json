@@ -1,0 +1,104 @@
+{
+  "subject": "Synthecene logo mark",
+  "round": 2,
+  "variants": [
+    {
+      "id": "A",
+      "name": "Topographic island",
+      "caption": "An S-shaped landmass drawn as wobbly contour rings, deep green-gray at the coast, pale at the summit.",
+      "round": 2,
+      "parents": [],
+      "mutations": [
+        "wildcard",
+        "reframe"
+      ],
+      "file": "A.svg"
+    },
+    {
+      "id": "B",
+      "name": "Ridge lines",
+      "caption": "Stacked mountain-ridge profiles, each hiding the one behind, seen through an S-shaped window.",
+      "round": 2,
+      "parents": [],
+      "mutations": [
+        "wildcard",
+        "crossover"
+      ],
+      "file": "B.svg"
+    },
+    {
+      "id": "C",
+      "name": "Mountain layers",
+      "caption": "Four ranges fading from pale mist to dark slate, filling an S-shaped window; a softer blue-gray palette.",
+      "round": 2,
+      "parents": [],
+      "mutations": [
+        "wildcard",
+        "reframe",
+        "relax-colour"
+      ],
+      "file": "C.svg"
+    },
+    {
+      "id": "D",
+      "name": "Flowing strata",
+      "caption": "Five wavy parallel bands, like sediment layers, flaring apart at the ends; earthy sand, clay and sage.",
+      "round": 2,
+      "parents": [],
+      "mutations": [
+        "rhythm",
+        "relax-colour"
+      ],
+      "file": "D.svg"
+    },
+    {
+      "id": "E",
+      "name": "Pebble stack",
+      "caption": "Three smooth stones stacked and shifted so they zig-zag into an S; warm stone grays.",
+      "round": 2,
+      "parents": [],
+      "mutations": [
+        "wildcard",
+        "relax-colour"
+      ],
+      "file": "E.svg"
+    },
+    {
+      "id": "F",
+      "name": "Grain stroke",
+      "caption": "One brush-like S, thin at the ends and full in the middle, with fine grain lines running inside it.",
+      "round": 2,
+      "parents": [],
+      "mutations": [
+        "push",
+        "rhythm"
+      ],
+      "file": "F.svg"
+    },
+    {
+      "id": "G",
+      "name": "Ridge ribbon",
+      "caption": "An S ribbon with a craggy, irregular edge like a mountain profile, shading from dark slate to pale mist.",
+      "round": 2,
+      "parents": [],
+      "mutations": [
+        "reframe",
+        "push",
+        "relax-colour"
+      ],
+      "file": "G.svg"
+    },
+    {
+      "id": "H",
+      "name": "Contour field",
+      "caption": "Two sets of rippling map contours, one around each end of the S, seen through an S-shaped window.",
+      "round": 2,
+      "parents": [],
+      "mutations": [
+        "wildcard",
+        "crossover"
+      ],
+      "file": "H.svg"
+    }
+  ]
+}

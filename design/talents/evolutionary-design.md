@@ -23,9 +23,9 @@ to one chosen direction, and the design-bash then polishes that one direction.
 
 ## The loop
 
-**Round 0, seeding.** Build N variants that are *deliberately different from each other* while all respecting the
-constraints: vary the underlying idea (structure, metaphor, proportion), not only the details. Round 0 is the only round
-built from scratch.
+**Round 1, seeding.** Before building, ask the operator in one short question for *inspiration and anti-inspiration* (three words or references each: "mountains, topography" or "nothing blocky"), unless the interview already gave them. Then build N variants that are *deliberately different from each other* while all respecting the
+constraints: vary the underlying idea (structure, metaphor, proportion), not only the details. Vary the *style family* too (geometric, organic, illustrative, typographic), not only the construction: a seed round of eight variations on one family wastes a round. Round 1 is the only round
+built from scratch, unless every variant is dropped (see below).
 
 **Every round:**
 
@@ -38,12 +38,12 @@ built from scratch.
    with the choices `Love`, `Like`, `Neutral`, `Drop`, a free comment on every row, and a last row `Next` with the choices
    `Another round` and `Stop (I have a winner)`. Rows left at the default count as `Neutral` and are reported as
    unreviewed. Recommendations are never given: the operator's taste is the signal, and a recommendation would bias it.
-3. **Select.** Parents are all `Love` and `Like` variants (`Love` counts double). If none is liked, use the least
+3. **Select.** *If every variant is dropped*, do not breed: treat the comments as a new brief and run a fresh seed round (no elite), using them as constraints and inspiration. Otherwise parents are all `Love` and `Like` variants (`Love` counts double). If none is liked, use the least
    disliked and read the comments for what went wrong, then mutate with `Contrast` (below) and `Wildcard`. Comments are
    instructions about the *next* variants: apply them as written.
 4. **Breed.** Build the next N variants (rules below).
 5. **Record.** Save every variant (its source file), its lineage (parents and mutations used) and the operator's answer
-   and comments in `design/runs/<run>/evolve-<subject>/round-<R>/`. Commit each round. Nothing is ever deleted: the operator
+   and comments in `design/runs/<run>/evolve-<subject>/round-<R>/` (the sources, `meta.json`, `answers.json`, and any generator script). Commit each round. Nothing is ever deleted: the operator
    can say "bring back B from round 2".
 6. **Stop.** On `Stop`, name the winner (the variant the operator named in a comment on its row, or the one `Love`d);
    ask nothing more in this step. If `Stop` is chosen with several `Love`s and no name, ask one short question for the
@@ -82,6 +82,8 @@ Each mutation is a named, small operation. Choose from this list; invent a new o
 | **Contrast** | Do the opposite of a disliked variant's main trait. | Nothing was liked. |
 | **Rhythm** | Change repetition and proportion: number of layers, ratio between them, alignment. | Layered or repeated structures. |
 | **Context swap** | Re-draw for a different context (dark background, 16 px, one colour, print), then keep what survived. | A variant fails at a size or background. |
+| **Muse** | Re-imagine the subject from an inspiration source the operator named (mountains, topography, shells, circuit boards): borrow its structure and texture, not its look. | The operator gives an inspiration, or says the variants are plain. |
+| **Relax colour** | Loosen a strict palette in *some* variants (soft tints, a muted hue) while others keep it; always keep contrast acceptable. | The palette feels stiff or the operator says so. |
 | **Wildcard** | A new idea within the constraints that shares nothing with the parents. | Fresh blood each round. |
 
 ## Rules
@@ -105,6 +107,7 @@ Each mutation is a named, small operation. Choose from this list; invent a new o
 
 ## Experiment notes (to fill in during the run)
 
+* Round 1 (8 seed variants, all one family: geometric layered S in grays): all 8 dropped. "Much too blocky and plain"; inspiration given only after: mountains, topography, organic shapes; relax the colours in some. Lessons: ask for inspiration before seeding; vary style families in the seed round; an all-dropped round re-seeds from the comments instead of breeding.
 * What N worked for a logo, and for a page.
 * Which mutations produced the winners.
 * What the operator wanted to change in this document.

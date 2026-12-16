@@ -1,12 +1,12 @@
 {
   "subject": "Synthecene logo mark",
-  "round": 0,
+  "round": 1,
   "variants": [
     {
       "id": "A",
       "name": "Offset layers",
       "caption": "Three copies of one S slide diagonally, light at the back, dark in front.",
-      "round": 0,
+      "round": 1,
       "parents": [],
       "mutations": [
         "seed"
@@ -17,7 +17,7 @@
       "id": "B",
       "name": "Nested tube",
       "caption": "One S drawn three times, each narrower and darker, like a cut through layers.",
-      "round": 0,
+      "round": 1,
       "parents": [],
       "mutations": [
         "seed"
@@ -28,7 +28,7 @@
       "id": "C",
       "name": "Stacked slabs",
       "caption": "The S is five stacked bars, dark at the top fading to light, like layers of paper.",
-      "round": 0,
+      "round": 1,
       "parents": [],
       "mutations": [
         "seed"
@@ -39,7 +39,7 @@
       "id": "D",
       "name": "Two folded halves",
       "caption": "Two hooks of one S in two grays, the lower one slipped back and down.",
-      "round": 0,
+      "round": 1,
       "parents": [],
       "mutations": [
         "seed"
@@ -50,7 +50,7 @@
       "id": "E",
       "name": "Translucent overlaps",
       "caption": "Three see-through S shapes side by side; where they overlap the gray deepens.",
-      "round": 0,
+      "round": 1,
       "parents": [],
       "mutations": [
         "seed"
@@ -61,7 +61,7 @@
       "id": "F",
       "name": "Contour lines",
       "caption": "Concentric outlines of one S, like contour lines on a map.",
-      "round": 0,
+      "round": 1,
       "parents": [],
       "mutations": [
         "seed"
@@ -72,7 +72,7 @@
       "id": "G",
       "name": "Folded ribbon",
       "caption": "One ribbon S in three flat tones, one per curve, as if folded.",
-      "round": 0,
+      "round": 1,
       "parents": [],
       "mutations": [
         "seed"
@@ -83,7 +83,7 @@
       "id": "H",
       "name": "Stacked bowls",
       "caption": "Two round bowls make the S; each is a ring set against a fainter copy behind it.",
-      "round": 0,
+      "round": 1,
       "parents": [],
       "mutations": [
         "seed"
