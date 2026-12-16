@@ -2,12 +2,12 @@
   "schema": "synth-run/1",
   "run": "Initial",
   "title": "Initial Web Portal",
-  "revision": 40,
+  "revision": 41,
   "requests": [
     "design/runs/RUN-Initial/request.md"
   ],
   "target": "synth://root/initial-web-portal",
-  "status": "running",
+  "status": "waiting",
   "workflow": {
     "name": "codesign",
     "basis": "changed"
@@ -195,7 +195,14 @@
       "source": "workflow"
     }
   ],
-  "open_work": [],
+  "open_work": [
+    {
+      "kind": "agent",
+      "id": "synth/presubmit-1",
+      "step": "19",
+      "owes": "presubmit checks of the rebased branch (build, tests, lint, typecheck, browser check); head cfce8290691ae0ba1c315c3b94b4671add665db4 before this commit"
+    }
+  ],
   "branches": [
     {
       "name": "worktree-Initial",
@@ -524,10 +531,12 @@
       "date": "2026-12-16",
       "step": "19",
       "note": "rebased onto main 7ab9023 (two design-only commits above the old base); nothing missing; no difference outside design/ between the old and new tips (0 lines), so the review of 656a426 stands; reviewed_head is the new head. Ledger conflicts in replayed commits resolved by dropping the record; logo JPEG add/add resolved to main's identical blob"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "baseline: main holds only design files and no project checks, so None.; presubmit agent synth/presubmit-1 about to launch on the rebased head"
     }
   ],
-  "next_action": {
-    "step": "19",
-    "text": "presubmit: baseline and presubmit agent, then triage, completion commit and merge approval"
-  }
+  "next_action": null
 }
