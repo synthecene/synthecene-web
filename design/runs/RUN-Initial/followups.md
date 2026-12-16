@@ -50,3 +50,4 @@ Triage answered at step 19 (item 01MA0529Z7YT3RBVK9SA5NFG8B): t11, t12, t14, t16
 40. FEAT, found by the review of the round 4 fixes: each sign-up downloads up to 1001 cells of column A; a bounded read would be cheaper if the grid-size worry proves unfounded. A known trade-off, not a defect. item:
 41. BUG, found by the last review (step 19): docs/DEPLOYMENT.md contradicted itself about which rows the cap counts. Blocking in that review. disposition: fix in this run; item: none: fixed in this run
 42. METHOD, found by the last review: no test of the handler's "timeout" log path with a real TimeoutError. disposition: fix in this run; item: none: fixed in this run
+43. nit, found by the confirming review of the last fixes: wording drift, "rows" in the README answers line, the design paragraph and the MAX_ROWS comment against "values in column A" in docs/DEPLOYMENT.md; they agree for a normal sheet. item:

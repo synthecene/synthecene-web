@@ -120,3 +120,5 @@ One isolated sonnet reviewer, base `b108f39`, head sent and reviewed `7a2468cc9f
 * Reviewer follow-up: no test of the handler's "timeout" log path with a real TimeoutError. Added (it fails when the budget check is removed), so it is fixed in this run.
 
 Fix commit `584b725`: the three above. Checks: root 57 tests, typecheck. A confirming review follows.
+
+Confirming review of the last fixes (one isolated sonnet reviewer, base `7a2468c`, head sent and reviewed `584b725ec5cd48930b99bb42ec1f42e184c9eb4e`; only ledger commits above it): `lgtm`, no finding. The column A wording, the test title and the new timeout test are confirmed. Reviewer note, a nit (follow-up 43): the README Answers line, the design paragraph and the `MAX_ROWS` comment say "rows" while docs/DEPLOYMENT.md says "values in column A"; they agree for a normal sheet.

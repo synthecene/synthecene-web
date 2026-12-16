@@ -2,12 +2,12 @@
   "schema": "synth-run/1",
   "run": "Initial",
   "title": "Initial Web Portal",
-  "revision": 58,
+  "revision": 59,
   "requests": [
     "design/runs/RUN-Initial/request.md"
   ],
   "target": "synth://root/initial-web-portal",
-  "status": "waiting",
+  "status": "running",
   "workflow": {
     "name": "codesign",
     "basis": "changed"
@@ -195,14 +195,7 @@
       "source": "workflow"
     }
   ],
-  "open_work": [
-    {
-      "kind": "agent",
-      "id": "a732529d9232d7ca8",
-      "step": "19",
-      "owes": "confirming review of the last fixes; base 7a2468cc9f950d2f10acffc320222581a5b23baa, sent head 584b725ec5cd48930b99bb42ec1f42e184c9eb4e"
-    }
-  ],
+  "open_work": [],
   "branches": [
     {
       "name": "worktree-Initial",
@@ -211,9 +204,9 @@
       "state": "stacked",
       "base": "7ab9023b15d33a666bba880699d40977e25355b2",
       "head": "584b725ec5cd48930b99bb42ec1f42e184c9eb4e",
-      "reviewed_head": null,
-      "review": "changes-needed",
-      "review_rounds": 1
+      "reviewed_head": "584b725ec5cd48930b99bb42ec1f42e184c9eb4e",
+      "review": "lgtm",
+      "review_rounds": 3
     }
   ],
   "approvals": [
@@ -681,7 +674,15 @@
       "date": "2026-12-16",
       "step": "19",
       "note": "confirming review launched (sonnet, base 7a2468c, head 584b725)"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "confirming review a732529: lgtm at 584b725, no finding; code review done (reviewed_head 584b725); one nit saved (follow-up 43)"
     }
   ],
-  "next_action": null
+  "next_action": {
+    "step": "19",
+    "text": "triage of follow-ups 37, 38, 40 and 43, then completion commit, secret check, merge approval"
+  }
 }
