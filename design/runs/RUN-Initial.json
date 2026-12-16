@@ -2,12 +2,12 @@
   "schema": "synth-run/1",
   "run": "Initial",
   "title": "Initial Web Portal",
-  "revision": 59,
+  "revision": 60,
   "requests": [
     "design/runs/RUN-Initial/request.md"
   ],
   "target": "synth://root/initial-web-portal",
-  "status": "running",
+  "status": "waiting",
   "workflow": {
     "name": "codesign",
     "basis": "changed"
@@ -195,7 +195,14 @@
       "source": "workflow"
     }
   ],
-  "open_work": [],
+  "open_work": [
+    {
+      "kind": "item",
+      "id": "01MA08GA6TBWCNMN8EYWT65V7E",
+      "step": "19",
+      "owes": "Triage round 3: t37, t38, t40, t43"
+    }
+  ],
   "branches": [
     {
       "name": "worktree-Initial",
@@ -679,10 +686,12 @@
       "date": "2026-12-16",
       "step": "19",
       "note": "confirming review a732529: lgtm at 584b725, no finding; code review done (reviewed_head 584b725); one nit saved (follow-up 43)"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "Triage round 3 asked (item 01MA08GA6TBWCNMN8EYWT65V7E): follow-ups 37, 38, 40, 43"
     }
   ],
-  "next_action": {
-    "step": "19",
-    "text": "triage of follow-ups 37, 38, 40 and 43, then completion commit, secret check, merge approval"
-  }
+  "next_action": null
 }
