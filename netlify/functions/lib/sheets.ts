@@ -5,7 +5,7 @@ const TOKEN_URL = "https://oauth2.googleapis.com/token";
 /** Each Google call gets this long; a hung call becomes a 502 instead of holding the function until Netlify cuts it off. */
 export const GOOGLE_TIMEOUT_MS = 5000;
 
-/** The waitlist takes sign-ups until its sheet holds this many rows (the header row included); then it answers 503. */
+/** The waitlist stops taking sign-ups once its sheet holds more than this many rows (the header row included): it answers 503. */
 export const MAX_ROWS = 1000;
 /** A cached Google token is replaced this long before it runs out. */
 const TOKEN_SKEW_MS = 60_000;

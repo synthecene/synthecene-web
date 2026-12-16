@@ -33,8 +33,9 @@ describe("normaliseSource", () => {
 describe("the web form's email pattern", () => {
   it("is the same pattern as the server's", () => {
     const web = readFileSync(new URL("../../../web/src/app/waitlist/email.ts", import.meta.url), "utf8");
-    const m = web.match(/EMAIL_PATTERN =\s*\/(.+)\/;/);
+    const m = web.match(/EMAIL_PATTERN =\s*\/(.+)\/([a-z]*);/);
     expect(m, "EMAIL_PATTERN not found in web/src/app/waitlist/email.ts").not.toBeNull();
     expect(m![1]).toBe(EMAIL_RE.source);
+    expect(m![2]).toBe(EMAIL_RE.flags);
   });
 });

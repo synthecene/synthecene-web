@@ -153,8 +153,8 @@ Do these in order. They need only a browser and a terminal.
   `network` means the call failed before any answer; `401` or `400` means Google
   refused the key (rotated or deleted); `403` means the sheet is not shared with the service account, or the Sheets API
   is off; `404` means a wrong sheet id or no tab named `Waitlist`; `429` means Google's quota.
-* **The list is full:** the function answers `503` and logs `waitlist_full` once the `Waitlist` tab holds 1000 rows
-  (the header counts). The form tells the person to write to `info@synthecene.ai`. To take more, delete rows you have
+* **The list is full:** the function answers `503` and logs `waitlist_full` once the `Waitlist` tab holds more than 1000 rows
+  (the header counts, so that is header plus 1000 sign-ups). The form tells the person to write to `info@synthecene.ai`. To take more, delete rows you have
   finished with, or raise `MAX_ROWS` in `netlify/functions/lib/sheets.ts` and deploy.
 * **Roll back:** in Netlify, Deploys, choose the last good deploy, Publish deploy.
 
