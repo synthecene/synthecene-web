@@ -16,6 +16,8 @@ describe('WaitlistService', () => {
 
     fetchMock.mockResolvedValue({ ok: false, status: 400 });
     expect(await svc.join('x', '/products')).toBe('invalid');
+    fetchMock.mockResolvedValue({ ok: false, status: 503 });
+    expect(await svc.join('a@b.co', '/products')).toBe('full');
     fetchMock.mockResolvedValue({ ok: false, status: 502 });
     expect(await svc.join('a@b.co', '/products')).toBe('error');
     fetchMock.mockRejectedValue(new Error('offline'));

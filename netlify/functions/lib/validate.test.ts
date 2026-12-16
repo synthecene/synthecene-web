@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { normaliseSource, validateEmail } from "./validate.ts";
+import { EMAIL_RE, normaliseSource, validateEmail } from "./validate.ts";
 
 describe("validateEmail", () => {
   it("accepts a@b.co and normalises", () => {
@@ -26,5 +27,14 @@ describe("normaliseSource", () => {
     expect(normaliseSource("/products")).toBe("/products");
     expect(normaliseSource("/products/synthdeck")).toBe("unknown");
     expect(normaliseSource("=1+1")).toBe("unknown");
+  });
+});
+
+describe("the web form's email pattern", () => {
+  it("is the same pattern as the server's", () => {
+    const web = readFileSync(new URL("../../../web/src/app/waitlist/email.ts", import.meta.url), "utf8");
+    const m = web.match(/EMAIL_PATTERN =\s*\/(.+)\/;/);
+    expect(m, "EMAIL_PATTERN not found in web/src/app/waitlist/email.ts").not.toBeNull();
+    expect(m![1]).toBe(EMAIL_RE.source);
   });
 });

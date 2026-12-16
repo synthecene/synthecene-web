@@ -89,4 +89,14 @@ describe('WaitlistForm', () => {
     await submit();
     expect(input().getAttribute('aria-invalid')).toBe('true');
   });
+
+  it('says the list is full, with the mail address, and keeps the typed email', async () => {
+    join.mockResolvedValue('full');
+    await type('a@b.co');
+    await submit();
+    expect(status().textContent).toContain('The waitlist is full for now');
+    expect(status().textContent).not.toContain('Something went wrong');
+    expect(status().querySelector('a')?.getAttribute('href')).toBe('mailto:info@synthecene.ai');
+    expect(input().value).toBe('a@b.co');
+  });
 });

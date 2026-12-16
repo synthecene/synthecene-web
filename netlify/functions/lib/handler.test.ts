@@ -1,7 +1,8 @@
 import { generateKeyPairSync } from "node:crypto";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHandler, type Deps } from "./handler.ts";
 import { createRateLimiter } from "./ratelimit.ts";
+import { MAX_ROWS, resetTokenCache } from "./sheets.ts";
 
 let fakeKey = "";
 beforeAll(() => {
@@ -13,12 +14,16 @@ beforeAll(() => {
 
 const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
 
-function setup(over: Partial<Deps> = {}, sheetsStatus = 200) {
-  const fetchMock = vi.fn(async (url: string | URL | Request) =>
-    String(url).includes("oauth2")
-      ? ok({ access_token: "tok" })
-      : new Response("{}", { status: sheetsStatus }),
-  );
+beforeEach(() => resetTokenCache());
+
+/** `rows` is how many rows the sheet already holds (the read of column A answers that many values). */
+function setup(over: Partial<Deps> = {}, sheetsStatus = 200, rows = 1) {
+  const fetchMock = vi.fn(async (url: string | URL | Request) => {
+    const u = String(url);
+    if (u.includes("oauth2")) return ok({ access_token: "tok", expires_in: 3600 });
+    if (u.includes(":append")) return new Response("{}", { status: sheetsStatus });
+    return new Response(JSON.stringify({ values: Array.from({ length: rows }, () => ["x"]) }), { status: sheetsStatus });
+  });
   const deps: Deps = {
     fetch: fetchMock as unknown as typeof fetch,
     env: {
@@ -138,8 +143,8 @@ describe("waitlist handler", () => {
     const { handler, fetchMock } = setup();
     const r = await handler(post({ email: " A@B.co ", website: "", source: "/elsewhere" }));
     expect(r.status).toBe(200);
-    expect(fetchMock).toHaveBeenCalledTimes(2); // token + one append
-    const [url, init] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
+    expect(fetchMock).toHaveBeenCalledTimes(3); // token, the row count, one append
+    const [url, init] = fetchMock.mock.calls[2] as unknown as [string, RequestInit];
     const u = new URL(url);
     expect(decodeURIComponent(u.pathname)).toBe("/v4/spreadsheets/sheet123/values/Waitlist!A:C:append");
     expect(u.searchParams.get("valueInputOption")).toBe("RAW");
@@ -201,5 +206,91 @@ describe("waitlist handler", () => {
     const slow = setup({ fetch: timeout as unknown as typeof fetch });
     expect((await slow.handler(post(good))).status).toBe(502);
     expect(JSON.stringify(vi.mocked(console.error).mock.calls)).toContain('"timeout"');
+  });
+
+  describe("row cap", () => {
+    it("stores a sign-up while the sheet holds exactly the cap", async () => {
+      const { handler, fetchMock } = setup({}, 200, MAX_ROWS);
+      expect((await handler(post(good))).status).toBe(200);
+      expect(fetchMock.mock.calls.some((c) => String(c[0]).includes(":append"))).toBe(true);
+    });
+
+    it("answers 503 and stores nothing once the sheet holds more than the cap", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const { handler, fetchMock } = setup({}, 200, MAX_ROWS + 1);
+      const r = await handler(post(good));
+      expect(r.status).toBe(503);
+      expect((await r.json()).ok).toBe(false);
+      expect(fetchMock.mock.calls.some((c) => String(c[0]).includes(":append"))).toBe(false);
+      expect(JSON.stringify(vi.mocked(console.error).mock.calls)).toContain("waitlist_full");
+    });
+
+    it("reads only as far as one row past the cap", async () => {
+      const { handler, fetchMock } = setup();
+      await handler(post(good));
+      const read = String(fetchMock.mock.calls[1]![0]);
+      expect(decodeURIComponent(read)).toContain(`Waitlist!A1:A${MAX_ROWS + 1}`);
+    });
+
+    it("answers 502 when the row count cannot be read", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const { handler } = setup({}, 403);
+      expect((await handler(post(good))).status).toBe(502);
+    });
+  });
+
+  describe("token cache", () => {
+    const tokenCalls = (m: ReturnType<typeof setup>["fetchMock"]) =>
+      m.mock.calls.filter((c) => String(c[0]).includes("oauth2")).length;
+
+    it("asks Google for a token once for two sign-ups", async () => {
+      const { handler, fetchMock } = setup();
+      expect((await handler(post(good))).status).toBe(200);
+      expect((await handler(post(good, { "x-nf-client-connection-ip": "5.6.7.8" }))).status).toBe(200);
+      expect(tokenCalls(fetchMock)).toBe(1);
+    });
+
+    it("asks again when the token is about to expire", async () => {
+      let t = Date.UTC(2026, 11, 15, 12, 0, 0);
+      const { handler, fetchMock } = setup({ now: () => t });
+      await handler(post(good));
+      t += 3600_000 - 30_000; // 30 s before expiry: inside the 60 s margin
+      await handler(post(good, { "x-nf-client-connection-ip": "5.6.7.8" }));
+      expect(tokenCalls(fetchMock)).toBe(2);
+    });
+
+    it("asks again after Google refuses the token with 401", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      let reads = 0;
+      const inner = setup().fetchMock;
+      const flaky = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const u = String(url);
+        if (!u.includes("oauth2") && !u.includes(":append") && reads++ === 0) return new Response("{}", { status: 401 });
+        return inner(url);
+      });
+      const { handler } = setup({ fetch: flaky as unknown as typeof fetch });
+      expect((await handler(post(good))).status).toBe(502); // the 401
+      expect((await handler(post(good, { "x-nf-client-connection-ip": "5.6.7.8" }))).status).toBe(200);
+      const tokens = flaky.mock.calls.filter((c) => String(c[0]).includes("oauth2")).length;
+      expect(tokens).toBe(2); // the 401 emptied the cache, so the second sign-up fetched a new token
+    });
+
+    it("does not reuse a token for another key", async () => {
+      const { handler, fetchMock } = setup();
+      await handler(post(good));
+      const other = createHandler({
+        fetch: fetchMock as unknown as typeof fetch,
+        env: {
+          GOOGLE_SERVICE_ACCOUNT_EMAIL: "sa2@example.iam.gserviceaccount.com",
+          GOOGLE_PRIVATE_KEY: fakeKey.replace(/\n/g, "\\n"),
+          WAITLIST_SHEET_ID: "sheet123",
+          NETLIFY_SITE_NAME: "my-site",
+        },
+        now: () => Date.UTC(2026, 11, 15, 12, 0, 0),
+        limiter: createRateLimiter(5, 600_000, () => 0),
+      });
+      await other(post(good));
+      expect(tokenCalls(fetchMock)).toBe(2);
+    });
   });
 });

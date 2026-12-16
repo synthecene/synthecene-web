@@ -6,7 +6,7 @@ import { MatInputModule } from '@angular/material/input';
 import { isValidEmail, normalizeEmail } from './email';
 import { WaitlistService } from './waitlist.service';
 
-type State = 'idle' | 'sending' | 'success' | 'failure';
+type State = 'idle' | 'sending' | 'success' | 'failure' | 'full';
 
 function emailValidator(control: AbstractControl<string>): ValidationErrors | null {
   return isValidEmail(control.value ?? '') ? null : { email: true };
@@ -47,6 +47,8 @@ export class WaitlistForm {
       this.email.markAsTouched();
       this.state.set('idle');
       this.field()?.nativeElement.focus();
+    } else if (result === 'full') {
+      this.state.set('full');
     } else {
       this.state.set('failure');
     }

@@ -30,7 +30,12 @@ const page = `<!doctype html><meta charset="utf-8"><body><textarea id="out"></te
 const SRC = "data:image/jpeg;base64,${readFileSync(source).toString('base64')}";
 const img = new Image();
 img.onload = () => { try { run(); } catch (e) { document.getElementById('out').textContent = 'ERROR ' + e.stack; } };
-img.src = SRC;
+// The social card's text is drawn with Inter, loaded from the repository's own font files, so the result does not depend on
+// which fonts the machine has. The image (and so the drawing) only starts once both weights are ready.
+const FONTS = ${JSON.stringify([400, 600].map((w) => [w, readFileSync(join(repo, 'web', 'public', 'fonts', `inter-latin-${w}-normal.woff2`)).toString('base64')]))};
+Promise.all(FONTS.map(([w, b64]) => new FontFace('Inter', 'url(data:font/woff2;base64,' + b64 + ')', { weight: String(w) }).load()))
+  .then((faces) => { faces.forEach((f) => document.fonts.add(f)); img.src = SRC; })
+  .catch((e) => { document.getElementById('out').textContent = 'ERROR font ' + e; });
 function run() {
   const W = img.naturalWidth, H = img.naturalHeight;
   const c = document.createElement('canvas'); c.width = W; c.height = H;

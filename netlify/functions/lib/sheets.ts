@@ -1,9 +1,14 @@
-import { createSign } from "node:crypto";
+import { createHash, createSign } from "node:crypto";
 
 export const SCOPE = "https://www.googleapis.com/auth/spreadsheets";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 /** Each Google call gets this long; a hung call becomes a 502 instead of holding the function until Netlify cuts it off. */
 export const GOOGLE_TIMEOUT_MS = 5000;
+
+/** The waitlist takes sign-ups until its sheet holds this many rows (the header row included); then it answers 503. */
+export const MAX_ROWS = 1000;
+/** A cached Google token is replaced this long before it runs out. */
+const TOKEN_SKEW_MS = 60_000;
 
 export interface SheetsEnv {
   GOOGLE_SERVICE_ACCOUNT_EMAIL?: string;
@@ -15,6 +20,13 @@ export interface SheetsEnv {
 export class SheetsError extends Error {
   constructor(readonly status: number) {
     super("sheets_error");
+  }
+}
+
+/** Thrown when the sheet already holds MAX_ROWS rows: no further sign-up is stored. */
+export class WaitlistFull extends Error {
+  constructor() {
+    super("waitlist_full");
   }
 }
 
@@ -30,6 +42,47 @@ function signAssertion(email: string, privateKey: string, nowMs: number): string
   return `${head}.${claims}.${b64url(sig)}`;
 }
 
+interface CachedToken {
+  id: string;
+  token: string;
+  expiresAtMs: number;
+}
+let cached: CachedToken | undefined;
+
+/** Forgets the cached token (a test hook; also used when Google refuses it). */
+export function resetTokenCache(): void {
+  cached = undefined;
+}
+
+async function getToken(fetchFn: typeof fetch, email: string, key: string, nowMs: number): Promise<string> {
+  // The id is a hash, so the key itself is not kept in a second place; a new key or account misses the cache.
+  const id = createHash("sha256").update(`${email}\n${key}`).digest("hex");
+  if (cached && cached.id === id && nowMs < cached.expiresAtMs - TOKEN_SKEW_MS) return cached.token;
+
+  let assertion: string;
+  try {
+    assertion = signAssertion(email, key, nowMs);
+  } catch {
+    throw new SheetsError(0);
+  }
+  const tokenRes = await fetchFn(TOKEN_URL, {
+    method: "POST",
+    signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion,
+    }).toString(),
+  });
+  if (!tokenRes.ok) throw new SheetsError(tokenRes.status);
+  const body = (await tokenRes.json()) as { access_token?: string; expires_in?: number };
+  if (!body.access_token) throw new SheetsError(tokenRes.status);
+  const lifetime = Number.isFinite(body.expires_in) && body.expires_in! > 0 ? body.expires_in! : 3600;
+  cached = { id, token: body.access_token, expiresAtMs: nowMs + lifetime * 1000 };
+  return body.access_token;
+}
+
+/** Appends one row to the Waitlist tab, unless the sheet already holds MAX_ROWS rows (then WaitlistFull). */
 export async function appendRow(
   fetchFn: typeof fetch,
   env: SheetsEnv,
@@ -41,35 +94,31 @@ export async function appendRow(
   const sheetId = env.WAITLIST_SHEET_ID;
   if (!email || !key || !sheetId) throw new SheetsError(0);
 
-  let assertion: string;
-  try {
-    assertion = signAssertion(email, key, nowMs);
-  } catch {
-    throw new SheetsError(0);
-  }
+  const token = await getToken(fetchFn, email, key, nowMs);
+  const auth = { authorization: `Bearer ${token}` };
+  const base = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(sheetId)}/values/`;
+  const fail = (status: number): SheetsError => {
+    if (status === 401) cached = undefined; // Google refused the token: fetch a new one next time
+    return new SheetsError(status);
+  };
 
-  const tokenRes = await fetchFn(TOKEN_URL, {
-    method: "POST",
+  // One more row than the cap is read: if it is there, the sheet is over the cap.
+  const countRes = await fetchFn(`${base}${encodeURIComponent(`Waitlist!A1:A${MAX_ROWS + 1}`)}`, {
     signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-      assertion,
-    }).toString(),
+    headers: auth,
   });
-  if (!tokenRes.ok) throw new SheetsError(tokenRes.status);
-  const token = ((await tokenRes.json()) as { access_token?: string }).access_token;
-  if (!token) throw new SheetsError(tokenRes.status);
+  if (!countRes.ok) throw fail(countRes.status);
+  const rows = ((await countRes.json()) as { values?: unknown[] }).values;
+  if (Array.isArray(rows) && rows.length > MAX_ROWS) throw new WaitlistFull();
 
-  const url =
-    `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(sheetId)}` +
-    `/values/${encodeURIComponent("Waitlist!A:C")}:append` +
-    `?valueInputOption=RAW&insertDataOption=INSERT_ROWS`;
-  const res = await fetchFn(url, {
-    method: "POST",
-    signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
-    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-    body: JSON.stringify({ values: [row] }),
-  });
-  if (!res.ok) throw new SheetsError(res.status);
+  const res = await fetchFn(
+    `${base}${encodeURIComponent("Waitlist!A:C")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+    {
+      method: "POST",
+      signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
+      headers: { ...auth, "content-type": "application/json" },
+      body: JSON.stringify({ values: [row] }),
+    },
+  );
+  if (!res.ok) throw fail(res.status);
 }

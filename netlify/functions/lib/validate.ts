@@ -1,4 +1,5 @@
-const EMAIL_RE =
+/** Exported only so a test can check that the web app uses the same pattern. */
+export const EMAIL_RE =
   /^[a-z0-9][a-z0-9._+-]*@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/;
 
 export const ALLOWED_SOURCES = ["/products"];

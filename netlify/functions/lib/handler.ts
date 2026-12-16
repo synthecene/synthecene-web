@@ -1,7 +1,7 @@
 import { isAllowedOrigin } from "./origin.ts";
 import { createRateLimiter } from "./ratelimit.ts";
 import { json } from "./respond.ts";
-import { appendRow, SheetsError, type SheetsEnv } from "./sheets.ts";
+import { appendRow, SheetsError, WaitlistFull, type SheetsEnv } from "./sheets.ts";
 import { normaliseSource, validateEmail } from "./validate.ts";
 
 const MAX_BODY_BYTES = 1024;
@@ -78,6 +78,10 @@ export function createHandler(deps: Deps) {
         normaliseSource(source),
       ], deps.now());
     } catch (e) {
+      if (e instanceof WaitlistFull) {
+        console.error("waitlist_full");
+        return json(503, false, "The waitlist is full");
+      }
       console.error("sheets_error", e instanceof SheetsError ? e.status : e instanceof DOMException && e.name === "TimeoutError" ? "timeout" : "network");
       return json(502, false, "Could not save. Please try again.");
     }

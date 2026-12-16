@@ -74,7 +74,7 @@ One-time setup by a person, in Netlify and at the DNS host. No step needs a secr
 
 `POST /.netlify/functions/waitlist` with JSON `{"email", "website", "source"}`. `website` is a hidden honeypot field that
 people leave empty. Answers: `200` stored, `400` bad input, `403` wrong origin, `405` wrong method, `413` body too large,
-`429` too many requests, `502` Google refused. The function checks the `Origin` header (the production site, deploy
+`429` too many requests, `503` the sheet already holds 1000 rows (the list is full), `502` Google refused. The function checks the `Origin` header (the production site, deploy
 previews of this site, and `localhost:8888` only under `netlify dev`).
 
 * **What is stored:** the email (lower-cased), the time and the page the form was on. Nothing else, in the sheet or in
@@ -82,7 +82,9 @@ previews of this site, and `localhost:8888` only under `netlify dev`).
 * **Use:** to tell the person when Synthecene products are ready, in one notice. Anyone who writes to
   `info@synthecene.ai` is removed from the sheet; do it within 14 days. Keep the sheet private to the people who send
   the notice.
-* **Limits:** Netlify's rate limit (10 requests per minute per address) plus 5 per 10 minutes per address in the
+* **Limits:** the list stops at 1000 rows in the `Waitlist` tab, header included (`MAX_ROWS` in
+  `netlify/functions/lib/sheets.ts`); the function reads the first 1001 cells of column A before each write and answers
+  `503` when the 1001st is filled. The page then tells the person to write to `info@synthecene.ai`. Netlify's rate limit (10 requests per minute per address) plus 5 per 10 minutes per address in the
   function's memory (best effort, since function instances come and go). The Sheets API allows about 60 writes per
   minute on a normal quota, far above what the limits above let through.
 * **Rotating the key:** create a new key for the service account in Google, update `GOOGLE_PRIVATE_KEY` in Netlify,

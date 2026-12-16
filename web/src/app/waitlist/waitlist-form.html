@@ -24,6 +24,10 @@
   <div class="status" role="status" aria-live="polite">
     @switch (state()) {
       @case ('success') { Thanks, you are on the list. }
+      @case ('full') {
+        The waitlist is full for now. Please write to
+        <a href="mailto:info&#64;synthecene.ai">info&#64;synthecene.ai</a> and we will add you.
+      }
       @case ('failure') {
         Something went wrong. Please try again or write to
         <a href="mailto:info&#64;synthecene.ai">info&#64;synthecene.ai</a>.
