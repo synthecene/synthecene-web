@@ -1,0 +1,199 @@
+{
+ "title": "Initial Web Portal",
+ "proof": [
+  {
+   "item": "synth://root/initial-web-portal",
+   "obligation": "Deploy to Netlify and check the live site: waitlist function answers 405 to GET, host redirects 301, security headers, one real sign-up reaches the Google Sheet",
+   "kind": "real-system",
+   "where": "Netlify and Google, after you deploy (docs/DEPLOYMENT.md sections 1 to 4)",
+   "result": "not-run-no-proof-step",
+   "evidence": "Nothing here can reach Netlify or Google. Unit tests, the build, the headless browser check and the netlify.toml check passed instead."
+  }
+ ],
+ "dispositions": [
+  {
+   "entry": "t11 Durable rate limiting",
+   "disposition": "fix in this run",
+   "severity": "low",
+   "items": [
+    "your note: cut off sign-ups at 1000 rows; built as a 503 past 1000 values in column A"
+   ],
+   "unreviewed": "no"
+  },
+  {
+   "entry": "t12 Cache the Google token",
+   "disposition": "fix in this run",
+   "severity": "low",
+   "items": [
+    "token kept until a minute before it expires; a 401 empties it and the write is retried once"
+   ],
+   "unreviewed": "no"
+  },
+  {
+   "entry": "t13 CI for lint and tests",
+   "disposition": "none",
+   "severity": "low",
+   "items": [
+    "synth://root/ci-pipeline"
+   ],
+   "unreviewed": "no"
+  },
+  {
+   "entry": "t14 Shared email pattern",
+   "disposition": "fix in this run",
+   "severity": "low",
+   "items": [
+    "a test that fails if the two patterns differ in body or flags"
+   ],
+   "unreviewed": "no"
+  },
+  {
+   "entry": "t15 Widen the netlify.toml check",
+   "disposition": "none",
+   "severity": "low",
+   "items": [
+    "synth://root/netlify-config-as-code"
+   ],
+   "unreviewed": "no"
+  },
+  {
+   "entry": "t16 Logo render independent of fonts",
+   "disposition": "fix in this run",
+   "severity": "low",
+   "items": [
+    "Inter bundled into the render page; pixel tests"
+   ],
+   "unreviewed": "no"
+  },
+  {
+   "entry": "t17 Deploy preview sign-ups",
+   "disposition": "none",
+   "severity": "low",
+   "items": [],
+   "unreviewed": "yes"
+  },
+  {
+   "entry": "t18 Check npm ci and the ICO on a real deploy",
+   "disposition": "none",
+   "severity": "low",
+   "items": [
+    "synth://root/post-deploy-smoke-test"
+   ],
+   "unreviewed": "yes"
+  },
+  {
+   "entry": "t26 Destroy test spy",
+   "disposition": "fix in this run",
+   "severity": "low",
+   "items": [
+    "spy restored in a finally block"
+   ],
+   "unreviewed": "no"
+  },
+  {
+   "entry": "t29 Retry after a Google 401",
+   "disposition": "fix in this run",
+   "severity": "low",
+   "items": [
+    "one retry with a new token"
+   ],
+   "unreviewed": "no"
+  },
+  {
+   "entry": "t30 Alert when the list is full",
+   "disposition": "none",
+   "severity": "low",
+   "items": [
+    "your note: they should not know"
+   ],
+   "unreviewed": "no"
+  },
+  {
+   "entry": "t31 Boundary tests for the cap",
+   "disposition": "fix in this run",
+   "severity": "low",
+   "items": [
+    "tests on a model of Google's documented read; not run against a real sheet"
+   ],
+   "unreviewed": "no"
+  },
+  {
+   "entry": "t37 Token cache shared by requests",
+   "disposition": "none",
+   "severity": "low",
+   "items": [],
+   "unreviewed": "no"
+  },
+  {
+   "entry": "t38 Log marker for a retried 401",
+   "disposition": "none",
+   "severity": "low",
+   "items": [],
+   "unreviewed": "yes"
+  },
+  {
+   "entry": "t40 Whole-column read cost",
+   "disposition": "none",
+   "severity": "low",
+   "items": [],
+   "unreviewed": "yes"
+  },
+  {
+   "entry": "t43 Rows versus values wording",
+   "disposition": "none",
+   "severity": "low",
+   "items": [],
+   "unreviewed": "yes"
+  }
+ ],
+ "stack": [
+  {
+   "branch": "worktree-Initial",
+   "head": "bf848e0d62d8612bcdd7f5e5a395837e6eaef993",
+   "review": "lgtm (code reviewed up to 584b725ec5cd48930b99bb42ec1f42e184c9eb4e; later commits change only design/)",
+   "checks": "passed: web 22 tests, root 57 tests, build with strict TypeScript, lint, netlify.toml check, script tests, headless browser check, typecheck"
+  }
+ ],
+ "findings": [],
+ "followups": [
+  {
+   "slug": "ci-pipeline",
+   "address": "synth://root/ci-pipeline",
+   "path": "design/FEAT-ci-pipeline.md",
+   "summary": "GitHub Actions runs every check on each pull request."
+  },
+  {
+   "slug": "netlify-config-as-code",
+   "address": "synth://root/netlify-config-as-code",
+   "path": "design/FEAT-netlify-config-as-code.md",
+   "summary": "Netlify site settings as code, with a drift check."
+  },
+  {
+   "slug": "google-sheet-bootstrap",
+   "address": "synth://root/google-sheet-bootstrap",
+   "path": "design/FEAT-google-sheet-bootstrap.md",
+   "summary": "A script that creates the sheet and the service account."
+  },
+  {
+   "slug": "post-deploy-smoke-test",
+   "address": "synth://root/post-deploy-smoke-test",
+   "path": "design/FEAT-post-deploy-smoke-test.md",
+   "summary": "Smoke-test every preview and the production site."
+  },
+  {
+   "slug": "continuous-deployment",
+   "address": "synth://root/continuous-deployment",
+   "path": "design/FEAT-continuous-deployment.md",
+   "summary": "main goes live only after CI is green."
+  }
+ ],
+ "waves": [],
+ "open_questions": [
+  "Not deployed: nothing here can reach Netlify or Google, so the live site, the redirects and a real sign-up are untested. docs/DEPLOYMENT.md has the steps, and a task for you follows the merge.",
+  "The cap read is tested against a model of Google's documented behaviour, not a real sheet.",
+  "Code review was done in several rounds. All findings were fixed; none is accepted open.",
+  "The design revision paragraph was updated for the 1000-row cap, the token cache, the 401 retry and the 8 second budget, which you asked for.",
+  "Git has no pre-commit hook here, and there is no origin remote in this checkout, so neither was checked.",
+  "main moved by two design-only commits (the two synth BUG reports) during the run; the branch was rebased onto it and its code is identical to what was reviewed."
+ ]
+}
