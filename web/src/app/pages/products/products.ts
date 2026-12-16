@@ -12,7 +12,7 @@ import { WaitlistForm } from '../../waitlist/waitlist-form';
     </div>
   `,
   styles: `
-    .soon { font-size: 1.25rem; color: var(--text-secondary); }
+    .soon { font-size: 1.5rem; color: var(--text-secondary); text-align: center; padding: 7rem 0; margin: 0; }
   `,
 })
 export class Products {}
