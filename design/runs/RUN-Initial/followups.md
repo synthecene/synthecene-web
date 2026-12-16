@@ -29,3 +29,5 @@ Each entry has `item:` empty until filed, or `none: fixed in this run` once fixe
 25. BUG, found by the second confirming review of step 18: .env.example line 1 says every variable belongs in the Production context, but NETLIFY_SITE_NAME belongs in all contexts (README and docs/DEPLOYMENT.md). Confirmed. item: none
 24 and 25 above: fixed in this run (656a426). item: none: fixed in this run
 26. nit, found by the third confirming review of step 18: the destroy test in web/src/app/app.spec.ts calls `lookup.mockRestore()` after the assertion, so a failing assertion leaves the spy in place for later tests. A try/finally or `restoreMocks` would remove it. item: none
+
+Triage asked at step 19 (item 01MA0529Z7YT3RBVK9SA5NFG8B): entries 11 to 18 and 26 are `disposition: unanswered`, `triaged: no`. Entries 13, 15 and 18 match FEAT-ci-pipeline, FEAT-netlify-config-as-code and FEAT-post-deploy-smoke-test; 17 is documented.

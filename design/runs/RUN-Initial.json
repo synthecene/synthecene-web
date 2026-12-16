@@ -2,7 +2,7 @@
   "schema": "synth-run/1",
   "run": "Initial",
   "title": "Initial Web Portal",
-  "revision": 41,
+  "revision": 42,
   "requests": [
     "design/runs/RUN-Initial/request.md"
   ],
@@ -197,10 +197,10 @@
   ],
   "open_work": [
     {
-      "kind": "agent",
-      "id": "synth/presubmit-1",
+      "kind": "item",
+      "id": "01MA0529Z7YT3RBVK9SA5NFG8B",
       "step": "19",
-      "owes": "presubmit checks of the rebased branch (build, tests, lint, typecheck, browser check); head cfce8290691ae0ba1c315c3b94b4671add665db4 before this commit"
+      "owes": "Triage table: nine follow-ups (t11 to t18, t26)"
     }
   ],
   "branches": [
@@ -536,6 +536,11 @@
       "date": "2026-12-16",
       "step": "19",
       "note": "baseline: main holds only design files and no project checks, so None.; presubmit agent synth/presubmit-1 about to launch on the rebased head"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "presubmit agent returned ready, level worktree-Initial checks passed, no baseline failures, no followups; record check passed (head ddd8cf0 and record ref unchanged, nothing written). Notes: no git hook subcommand and no hook file; no origin/main ref locally. Triage asked (item 01MA0529Z7YT3RBVK9SA5NFG8B)"
     }
   ],
   "next_action": null
