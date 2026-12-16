@@ -321,3 +321,31 @@ green and teal river valley, whose layers and river form an S, in full colour. T
 * **The logo in the navigation** is the PNG at 28 px beside "Synthecene" (alt text empty, as the name is next to it); on
   the home page it is shown large above the name.
 * The logo evolution rounds are kept in `design/runs/RUN-Initial/evolve-logo/` as the record of the experiment.
+
+## Revision 2026-12-16 (b): the site design-bash
+
+The operator chose the look by evolution (two rounds, winner "G · Hairline") and then refined the running site through
+an item list (17 items, all done). The built site differs from Parts 1 to 5 as follows; **where this section and an
+earlier one disagree, this one wins**.
+
+* **Pages.** The `/products/synthdeck` page is dropped, with its route, its "Learn more" link and its test. That path now
+  shows the not-found view. Products is the word "Coming soon", centred, with much space above and below, then the
+  waitlist form. The product cards (synth, synthdeck, Synthecene services) are no longer shown. The About page is a
+  borderless two-column table (rows "What we are for" and "The company"); Contact is the same kind of table (one row,
+  "General contact", with the mail link). Both stack to one column below 600 px. The home page has the large logo, the
+  name, the tagline and a bordered button "See our products" to `/products`.
+* **Headings.** About, Products and Contact keep their `h1` for screen readers and for focus after navigation, but it is
+  hidden visually (the `sr-only` class). Home still shows "Synthecene" as its `h1`. The waitlist form has no visible
+  heading; its accessible name is "Join the waitlist".
+* **Type.** Inter only (400 and 600). The serif headings of the candidate variants were removed. Space Mono is bundled
+  (`web/public/fonts/`) for product titles that no longer show; the file can be deleted if the cards do not return.
+* **Shape and colour.** Buttons and the email field have 4 px rounded corners and a softened border (`#8a8a8a`, 3.4:1 on
+  white, above the 3:1 that Part 2 requires for the edge of a control). The navigation has a black one-pixel rule with a
+  two-pixel band under it in the logo's gold, green and teal. Links and buttons stay black; no accent colour is used for
+  text. The nav name links to `/` and underlines on hover.
+* **Waitlist function.** Unchanged. It still accepts `/products/synthdeck` as a `source` value (harmless); the form now
+  sends `/products` only.
+* **Decisions superseded.** Decision 4 (the home "See our products" link) now reads as a button, not a text link. Decision
+  5 and the route table lose `/products/synthdeck`.
+* **Evolution record.** `design/runs/RUN-Initial/evolve-site/` holds both rounds (generator scripts, `meta.json`,
+  `answers.json`). The throwaway preview tools in `web/logo-preview/` were removed at the end of the run.
