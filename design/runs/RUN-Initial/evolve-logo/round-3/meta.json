@@ -1,0 +1,116 @@
+{
+  "subject": "Synthecene logo mark",
+  "round": 3,
+  "variants": [
+    {
+      "id": "A",
+      "name": "Topographic island (elite)",
+      "caption": "Last round's favourite, unchanged, as the baseline to compare against.",
+      "round": 3,
+      "parents": [
+        "2A"
+      ],
+      "mutations": [
+        "elite"
+      ],
+      "file": "A.svg"
+    },
+    {
+      "id": "B",
+      "name": "Open contours",
+      "caption": "Three thin contour lines that trace an S but break in places, so the shape is suggested more than drawn.",
+      "round": 3,
+      "parents": [
+        "2A"
+      ],
+      "mutations": [
+        "pull",
+        "simplify"
+      ],
+      "file": "B.svg"
+    },
+    {
+      "id": "C",
+      "name": "Ridge field",
+      "caption": "Plain parallel lines that swell into a ridge exactly along an S path; the S is a landform, not an outline.",
+      "round": 3,
+      "parents": [
+        "2B"
+      ],
+      "mutations": [
+        "reframe",
+        "push"
+      ],
+      "file": "C.svg"
+    },
+    {
+      "id": "D",
+      "name": "Sliced range",
+      "caption": "A slender mountain-landscape S cut into six thin slices that drift sideways, like geological layers slipping.",
+      "round": 3,
+      "parents": [
+        "2C"
+      ],
+      "mutations": [
+        "pull",
+        "rhythm"
+      ],
+      "file": "D.svg"
+    },
+    {
+      "id": "E",
+      "name": "Tinted contours",
+      "caption": "A slim S-shaped hill with map-style colour bands from forest green up to pale snow.",
+      "round": 3,
+      "parents": [
+        "2A",
+        "2C"
+      ],
+      "mutations": [
+        "crossover",
+        "pull",
+        "relax-colour"
+      ],
+      "file": "E.svg"
+    },
+    {
+      "id": "F",
+      "name": "Meander",
+      "caption": "A single thin river in an S bend with small tributaries branching off, like a map of a watershed.",
+      "round": 3,
+      "parents": [
+        "2A"
+      ],
+      "mutations": [
+        "muse",
+        "pull"
+      ],
+      "file": "F.svg"
+    },
+    {
+      "id": "G",
+      "name": "Negative-space hills",
+      "caption": "Two mounds of contour lines, one upper left, one lower right; the S is the empty channel between them.",
+      "round": 3,
+      "parents": [
+        "2B"
+      ],
+      "mutations": [
+        "muse",
+        "contrast"
+      ],
+      "file": "G.svg"
+    },
+    {
+      "id": "H",
+      "name": "Double spiral",
+      "caption": "One hairline that winds inward at both ends like a pair of eddies or contour spirals, and flows through the middle as an S.",
+      "round": 3,
+      "parents": [],
+      "mutations": [
+        "wildcard"
+      ],
+      "file": "H.svg"
+    }
+  ]
+}
