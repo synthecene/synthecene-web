@@ -48,6 +48,9 @@ and the icons in `web/public/`. Commit the results; the build does not run it.
 
 ## Deploy (Netlify, free tier)
 
+The full, step-by-step instructions, including the Google Sheet and the domains, are in
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). A summary:
+
 One-time setup by a person, in Netlify and at the DNS host. No step needs a secret in this repository.
 
 1. Create the site from this repository. `netlify.toml` holds the build command and publish directory.
