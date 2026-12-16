@@ -2,7 +2,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHandler, type Deps } from "./handler.ts";
 import { createRateLimiter } from "./ratelimit.ts";
-import { MAX_ROWS, resetTokenCache } from "./sheets.ts";
+import { appendRow, MAX_ROWS, OVERALL_BUDGET_MS, resetTokenCache } from "./sheets.ts";
 
 let fakeKey = "";
 beforeAll(() => {
@@ -410,6 +410,50 @@ describe("waitlist handler", () => {
       const { handler } = setup({ fetch: g as unknown as typeof fetch });
       expect((await handler(post(good))).status).toBe(503);
       expect(count(g, "oauth2")).toBe(1);
+    });
+  });
+
+  describe("the shared time budget of one sign-up", () => {
+    const env = () => ({
+      GOOGLE_SERVICE_ACCOUNT_EMAIL: "sa@example.iam.gserviceaccount.com",
+      GOOGLE_PRIVATE_KEY: fakeKey,
+      WAITLIST_SHEET_ID: "sheet123",
+    });
+    const row: [string, string, string] = ["t", "a@b.co", "/products"];
+    /** A Google whose every call takes `ms` of the clock; the read answers 401 the first time. */
+    function slowGoogle(ms: number, state: { t: number }) {
+      let reads = 0;
+      return vi.fn(async (url: string | URL | Request) => {
+        const u = String(url);
+        state.t += ms;
+        if (u.includes("oauth2")) return ok({ access_token: "tok", expires_in: 3600 });
+        if (!u.includes(":append") && reads++ === 0) return new Response("{}", { status: 401 });
+        return new Response(JSON.stringify({ values: [["time"]] }));
+      });
+    }
+
+    it("does not start the retry once the budget is used up", async () => {
+      const state = { t: 0 };
+      const g = slowGoogle(OVERALL_BUDGET_MS / 2 + 100, state); // the token and the read use the whole budget
+      await expect(appendRow(g as unknown as typeof fetch, env(), row, 0, () => state.t)).rejects.toMatchObject({ name: "TimeoutError" });
+      expect(g.mock.calls.filter((c) => String(c[0]).includes("oauth2")).length).toBe(1); // no second token
+    });
+
+    it("still retries a 401 when time is left, and gives every call a signal that fires within the time left", async () => {
+      const state = { t: 0 };
+      const g = slowGoogle(1000, state); // token 1 s, read 1 s (401), token, read, append: 5 s in all
+      await appendRow(g as unknown as typeof fetch, env(), row, 0, () => state.t);
+      expect(g.mock.calls.filter((c) => String(c[0]).includes("oauth2")).length).toBe(2);
+      for (const c of g.mock.calls as unknown as [string, RequestInit][]) expect(c[1].signal).toBeInstanceOf(AbortSignal);
+    });
+
+    it("never gives a call longer than the time left", async () => {
+      const spy = vi.spyOn(AbortSignal, "timeout");
+      const state = { t: 0 };
+      const g = slowGoogle(2500, state); // token and read take 5 s (401); the retry's token gets the 3 s left, its read 0.5 s, its append none
+      await expect(appendRow(g as unknown as typeof fetch, env(), row, 0, () => state.t)).rejects.toMatchObject({ name: "TimeoutError" });
+      const asked = spy.mock.calls.map((c) => c[0]);
+      expect(asked).toEqual([5000, 5000, 3000, 500]); // each call is capped at 5 s and at the time left; the append is never made
     });
   });
 });

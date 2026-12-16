@@ -349,7 +349,7 @@ earlier one disagree, this one wins**.
   autofill it; the JSON key stays `website`. After the triage at presubmit it also stops taking sign-ups once the `Waitlist`
   tab holds more than 1000 rows, header included (it reads column A of the tab before each write; answer 503, logged as `waitlist_full`;
   the form then asks the person to write to `info@synthecene.ai`), and keeps its Google access token in module memory until
-  a minute before it expires (a 401 from Google empties it and the whole write is tried once more with a new token; a second 401 answers 502).
+  a minute before it expires (a 401 from Google empties it and the whole write is tried once more with a new token; a second 401 answers 502; all the Google calls of one sign-up share an 8 second budget, so the function answers 502 itself before Netlify's 10 second limit cuts it off).
 * **Decisions superseded.** Decision 4 (the home "See our products" link) now reads as a button, not a text link. Decision
   5 and the route table lose `/products/synthdeck`.
 * **Evolution record.** `design/runs/RUN-Initial/evolve-site/` holds both rounds (generator scripts, `meta.json`,

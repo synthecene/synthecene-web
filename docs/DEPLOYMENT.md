@@ -149,13 +149,14 @@ Do these in order. They need only a browser and a terminal.
 * **Remove someone from the list:** delete their row. People who write to `info@synthecene.ai` asking to be removed are
   removed within 14 days.
 * **The waitlist stopped storing sign-ups:** the function answers `502` and logs `sheets_error` and a status code in
-  Netlify's function log. `0` means a variable is missing or the key cannot be read; `timeout` means Google did not answer within 5 seconds;
+  Netlify's function log. `0` means a variable is missing or the key cannot be read; `timeout` means Google did not answer within 5 seconds, or the 8 seconds one sign-up may use in all (a retry after a 401 included) ran out;
   `network` means the call failed before any answer; `401` or `400` means Google
   refused the key (rotated or deleted; the function tries once more with a new token before it gives up, so one logged
   `401` means two refusals in a row); `403` means the sheet is not shared with the service account, or the Sheets API
   is off; `404` means a wrong sheet id or no tab named `Waitlist`; `429` means Google's quota.
-* **The list is full:** the function answers `503` and logs `waitlist_full` once the `Waitlist` tab holds more than 1000 rows
-  (the header counts, so that is header plus 1000 sign-ups). The form tells the person to write to `info@synthecene.ai`. To take more, delete rows you have
+* **The list is full:** the function answers `503` and logs `waitlist_full` once column A of the `Waitlist` tab holds more
+  than 1000 values (the header counts, so that is header plus 1000 sign-ups; an empty cell inside the column counts, a
+  row with only columns B and C filled does not). The form tells the person to write to `info@synthecene.ai`. To take more, delete rows you have
   finished with, or raise `MAX_ROWS` in `netlify/functions/lib/sheets.ts` and deploy.
 * **Roll back:** in Netlify, Deploys, choose the last good deploy, Publish deploy.
 
