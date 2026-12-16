@@ -2,6 +2,7 @@
 uri: synth://root/initial-web-portal
 kind: design
 status: done
+merged_commit: 584b725ec5cd48930b99bb42ec1f42e184c9eb4e
 ---
 
 # DESIGN: Initial Web Portal
