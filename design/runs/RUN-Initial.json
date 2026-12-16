@@ -2,7 +2,7 @@
   "schema": "synth-run/1",
   "run": "Initial",
   "title": "Initial Web Portal",
-  "revision": 47,
+  "revision": 48,
   "requests": [
     "design/runs/RUN-Initial/request.md"
   ],
@@ -201,18 +201,6 @@
       "id": "01MA069S9KPFXB0SVKMDVZP8CE",
       "step": "19",
       "owes": "Triage question: destroy-test spy (t26), asked again alone"
-    },
-    {
-      "kind": "item",
-      "id": "01MA069SBM1N30XWHE5X5JTNPW",
-      "step": "19",
-      "owes": "Triage table round 2: t29, t30, t31"
-    },
-    {
-      "kind": "item",
-      "id": "01MA06B44XHAJCZVWWS0HFPPVN",
-      "step": "19",
-      "owes": "Code Findings round 3: two comment wordings (fix now or accept open)"
     }
   ],
   "branches": [
@@ -222,7 +210,7 @@
       "parent": null,
       "state": "stacked",
       "base": "7ab9023b15d33a666bba880699d40977e25355b2",
-      "head": "2e806300d03738283dbab3d7c219e681ff0540c9",
+      "head": "af04ce0c66486b9018dcfeb7619e0f2fe17a5169",
       "reviewed_head": null,
       "review": "changes-needed",
       "review_rounds": 1
@@ -618,6 +606,26 @@
       "date": "2026-12-16",
       "step": "19",
       "note": "confirming review af2acef: lgtm, head 2e80630 reviewed, no blocking finding; one comment wording defect left (follow-up 32); Code Findings round 3 asked (item 01MA06B44XHAJCZVWWS0HFPPVN)"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "triage round 2 answered: t29 fix in this run, t30 none (operator: they should not know), t31 fix in this run; Code Findings round 3: fix now with the comment 'and skip another review' (not possible: new retry code needs review; the comment wording rides in the one review). Fix commit af04ce0; checks pass (root 49 tests, typecheck, lint). t26 still unanswered"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "triage t29 fix in this run"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "triage t30 none"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "triage t31 fix in this run"
     }
   ],
   "next_action": null
