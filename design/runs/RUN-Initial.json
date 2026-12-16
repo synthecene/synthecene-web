@@ -2,7 +2,7 @@
   "schema": "synth-run/1",
   "run": "Initial",
   "title": "Initial Web Portal",
-  "revision": 54,
+  "revision": 56,
   "requests": [
     "design/runs/RUN-Initial/request.md"
   ],
@@ -197,16 +197,10 @@
   ],
   "open_work": [
     {
-      "kind": "item",
-      "id": "01MA0810190F8K3EED1FKTSV3B",
+      "kind": "agent",
+      "id": "af9bf73457d0073af",
       "step": "19",
-      "owes": "Code Findings question: request time limit (deadline), asked alone"
-    },
-    {
-      "kind": "item",
-      "id": "01MA082C38MD81NTHRJQZ64TFK",
-      "step": "19",
-      "owes": "Code Findings round 5: docs wording (fix now or accept open)"
+      "owes": "last code review (shared time budget, docs); base b108f3911d9125723d2d56e5c6da4df3a9191965, sent head 7a2468cc9f950d2f10acffc320222581a5b23baa"
     }
   ],
   "branches": [
@@ -216,7 +210,7 @@
       "parent": null,
       "state": "stacked",
       "base": "7ab9023b15d33a666bba880699d40977e25355b2",
-      "head": "b108f3911d9125723d2d56e5c6da4df3a9191965",
+      "head": "7a2468cc9f950d2f10acffc320222581a5b23baa",
       "reviewed_head": null,
       "review": "changes-needed",
       "review_rounds": 1
@@ -667,6 +661,16 @@
       "date": "2026-12-16",
       "step": "19",
       "note": "review a827342: lgtm at b108f39, no blocking finding; one doc wording defect (follow-up 39); Code Findings round 5 asked (item 01MA082C38MD81NTHRJQZ64TFK)"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "Code Findings (request time limit) and round 5 (docs wording): fix now, both operator's own answers, with the comment 'no more reviews' (not possible: new code needs one review; both fixes in one change, so one last review). Fix 7a2468c: shared 8 s budget, docs say column A; checks pass (root 56 tests, web 22, typecheck, lint), the budget tests fail when the check is removed"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "review launched (sonnet, base b108f39, head 7a2468c)"
     }
   ],
   "next_action": null
