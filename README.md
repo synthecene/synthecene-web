@@ -3,7 +3,7 @@
 The public site for Synthecene (`synthecene.ai`): a small single-page Angular Material app on Netlify, with one
 Netlify Function that stores waitlist emails in a private Google Sheet.
 
-* Design: [design/DESIGN-initial-web-portal.md](design/DESIGN-initial-web-portal.md) (start with its last revision
+* Design: [design/done/DESIGN-initial-web-portal.md](design/done/DESIGN-initial-web-portal.md) (start with its last revision
   sections: the built site differs from Part 1 in places).
 * Background on the products: [design/what_is_synthecene.md](design/what_is_synthecene.md).
 

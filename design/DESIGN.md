@@ -2,7 +2,7 @@
 
 | Design | Status | What |
 |---|---|---|
-| [DESIGN-initial-web-portal](DESIGN-initial-web-portal.md) | accepted | The first Synthecene web presence: single-page Angular site on Netlify, logo and icons, waitlist function. Its two revision sections at the end record the operator-supplied logo and the site design-bash. |
+| [DESIGN-initial-web-portal](done/DESIGN-initial-web-portal.md) | done | The first Synthecene web presence: single-page Angular site on Netlify, logo and icons, waitlist function. Its two revision sections at the end record the operator-supplied logo and the site design-bash. |
 
 Other documents:
 

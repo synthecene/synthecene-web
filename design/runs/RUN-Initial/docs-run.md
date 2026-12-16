@@ -8,7 +8,7 @@ all about this run; a subagent would have had to be given all of it).
 * `README.md` (new): what the repository is, how to develop, deploy setup for the operator, the waitlist's data and
   privacy, key rotation, limits, what is out of scope.
 * `.nvmrc` (new): `22`.
-* `design/DESIGN-initial-web-portal.md`: appended "Revision 2026-12-16 (b): the site design-bash"; Parts 1 to 5 left
+* `design/done/DESIGN-initial-web-portal.md` (moved there at the completion record): appended "Revision 2026-12-16 (b): the site design-bash"; Parts 1 to 5 left
   as the design that was approved, with the revision stating where it wins.
 * `design/DESIGN.md` (new): index of designs and documents.
 * `design/talents/evolutionary-design.md`: the instructions for the new talent, finished with the experiment notes of

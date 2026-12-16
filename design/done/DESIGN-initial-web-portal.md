@@ -1,7 +1,7 @@
 ---
 uri: synth://root/initial-web-portal
 kind: design
-status: accepted
+status: done
 ---
 
 # DESIGN: Initial Web Portal
