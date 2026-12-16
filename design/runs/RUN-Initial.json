@@ -2,12 +2,12 @@
   "schema": "synth-run/1",
   "run": "Initial",
   "title": "Initial Web Portal",
-  "revision": 43,
+  "revision": 44,
   "requests": [
     "design/runs/RUN-Initial/request.md"
   ],
   "target": "synth://root/initial-web-portal",
-  "status": "running",
+  "status": "waiting",
   "workflow": {
     "name": "codesign",
     "basis": "changed"
@@ -195,7 +195,14 @@
       "source": "workflow"
     }
   ],
-  "open_work": [],
+  "open_work": [
+    {
+      "kind": "agent",
+      "id": "a683a80dc207089e5",
+      "step": "19",
+      "owes": "code review round 1 of the triage fixes; base f49aca7, sent head fb2c383c376434d7f984a309faa4e3d66c1584b7"
+    }
+  ],
   "branches": [
     {
       "name": "worktree-Initial",
@@ -579,10 +586,12 @@
       "date": "2026-12-16",
       "step": "19",
       "note": "triage t18 none"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "code review of the triage fixes launched (sonnet, one reviewer, base f49aca7, head fb2c383); step 19 stays running with the added code-review pass"
     }
   ],
-  "next_action": {
-    "step": "19",
-    "text": "code review of fb2c383 (triage fixes), then presubmit again; ask t26 alone"
-  }
+  "next_action": null
 }
