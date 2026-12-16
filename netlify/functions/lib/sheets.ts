@@ -23,7 +23,7 @@ export class SheetsError extends Error {
   }
 }
 
-/** Thrown when the sheet already holds MAX_ROWS rows: no further sign-up is stored. */
+/** Thrown when the sheet holds more than MAX_ROWS rows: no further sign-up is stored. */
 export class WaitlistFull extends Error {
   constructor() {
     super("waitlist_full");
@@ -82,7 +82,12 @@ async function getToken(fetchFn: typeof fetch, email: string, key: string, nowMs
   return body.access_token;
 }
 
-/** Appends one row to the Waitlist tab, unless the sheet already holds MAX_ROWS rows (then WaitlistFull). */
+/**
+ * Appends one row to the Waitlist tab, unless the sheet holds more than MAX_ROWS rows (then WaitlistFull).
+ * When Google answers 401 (a token that was revoked or a key that was rotated while a cached token was in use) the
+ * cache is emptied and the whole write is tried once more with a new token; a 401 is never a stored row, so nothing is
+ * written twice.
+ */
 export async function appendRow(
   fetchFn: typeof fetch,
   env: SheetsEnv,
@@ -94,6 +99,22 @@ export async function appendRow(
   const sheetId = env.WAITLIST_SHEET_ID;
   if (!email || !key || !sheetId) throw new SheetsError(0);
 
+  try {
+    await write(fetchFn, email, key, sheetId, row, nowMs);
+  } catch (e) {
+    if (!(e instanceof SheetsError) || e.status !== 401) throw e;
+    await write(fetchFn, email, key, sheetId, row, nowMs);
+  }
+}
+
+async function write(
+  fetchFn: typeof fetch,
+  email: string,
+  key: string,
+  sheetId: string,
+  row: [string, string, string],
+  nowMs: number,
+): Promise<void> {
   const token = await getToken(fetchFn, email, key, nowMs);
   const auth = { authorization: `Bearer ${token}` };
   const base = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(sheetId)}/values/`;

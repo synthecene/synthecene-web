@@ -259,20 +259,32 @@ describe("waitlist handler", () => {
       expect(tokenCalls(fetchMock)).toBe(2);
     });
 
-    it("asks again after Google refuses the token with 401", async () => {
-      vi.spyOn(console, "error").mockImplementation(() => {});
+    it("retries once with a new token when Google refuses the cached one with 401, and stores the row once", async () => {
       let reads = 0;
       const inner = setup().fetchMock;
-      const flaky = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const flaky = vi.fn(async (url: string | URL | Request) => {
         const u = String(url);
         if (!u.includes("oauth2") && !u.includes(":append") && reads++ === 0) return new Response("{}", { status: 401 });
         return inner(url);
       });
       const { handler } = setup({ fetch: flaky as unknown as typeof fetch });
-      expect((await handler(post(good))).status).toBe(502); // the 401
-      expect((await handler(post(good, { "x-nf-client-connection-ip": "5.6.7.8" }))).status).toBe(200);
-      const tokens = flaky.mock.calls.filter((c) => String(c[0]).includes("oauth2")).length;
-      expect(tokens).toBe(2); // the 401 emptied the cache, so the second sign-up fetched a new token
+      expect((await handler(post(good))).status).toBe(200); // the 401 is retried inside the same request
+      const calls = flaky.mock.calls.map((c) => String(c[0]));
+      expect(calls.filter((u) => u.includes("oauth2")).length).toBe(2); // the 401 emptied the cache
+      expect(calls.filter((u) => u.includes(":append")).length).toBe(1); // stored once, not twice
+    });
+
+    it("gives up with 502 after a second 401 and does not try a third time", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const always401 = vi.fn(async (url: string | URL | Request) =>
+        String(url).includes("oauth2") ? ok({ access_token: "tok", expires_in: 3600 }) : new Response("{}", { status: 401 }),
+      );
+      const { handler } = setup({ fetch: always401 as unknown as typeof fetch });
+      expect((await handler(post(good))).status).toBe(502);
+      const calls = always401.mock.calls.map((c) => String(c[0]));
+      expect(calls.filter((u) => u.includes("oauth2")).length).toBe(2);
+      expect(calls.filter((u) => u.includes(":append")).length).toBe(0);
+      expect(JSON.stringify(vi.mocked(console.error).mock.calls)).toContain("401");
     });
 
     it("does not reuse a token for another key", async () => {
@@ -291,6 +303,56 @@ describe("waitlist handler", () => {
       });
       await other(post(good));
       expect(tokenCalls(fetchMock)).toBe(2);
+    });
+  });
+
+  describe("row cap against a model of the Sheets read", () => {
+    /**
+     * A model of Google's documented behaviour for `values.get` on a column range: it answers the cells of the requested
+     * range up to the last non-empty one (trailing empty rows are left out), an empty cell inside is `[]`, and a range
+     * with no data has no `values` at all. `column` holds the sheet's column A, "" for an empty cell.
+     */
+    function sheetWith(column: string[]) {
+      const appended: unknown[] = [];
+      const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const u = decodeURIComponent(String(url));
+        if (u.includes("oauth2")) return ok({ access_token: "tok", expires_in: 3600 });
+        if (u.includes(":append")) {
+          appended.push(JSON.parse(init!.body as string));
+          return new Response("{}", { status: 200 });
+        }
+        const m = u.match(/Waitlist!A1:A(\d+)/);
+        expect(m, "the read must ask for a column A range from A1").not.toBeNull();
+        const cells = column.slice(0, Number(m![1]));
+        let last = cells.length;
+        while (last > 0 && cells[last - 1] === "") last--;
+        const values = cells.slice(0, last).map((c) => (c === "" ? [] : [c]));
+        return new Response(JSON.stringify(values.length ? { range: "Waitlist!A1:A" + m![1], values } : { range: "Waitlist!A1:A" + m![1] }), { status: 200 });
+      });
+      return { fetchMock, appended, handler: setup({ fetch: fetchMock as unknown as typeof fetch }).handler };
+    }
+    const rows = (n: number) => Array.from({ length: n }, (_, i) => (i === 0 ? "time" : `r${i}`));
+
+    it.each([
+      ["an empty tab (no values at all)", [], 200],
+      ["a header only", rows(1), 200],
+      ["999 rows", rows(999), 200],
+      ["exactly 1000 rows: the last sign-up still fits", rows(1000), 200],
+      ["1001 rows: full", rows(1001), 503],
+      ["5000 rows: full, and only the first 1001 cells are asked for", rows(5000), 503],
+    ] as [string, string[], number][])("%s answers %i", async (_name, column, status) => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const { handler, appended } = sheetWith(column);
+      expect((await handler(post(good))).status).toBe(status);
+      expect(appended.length).toBe(status === 200 ? 1 : 0);
+    });
+
+    it("counts empty cells inside the range and ignores empty rows after the last one", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const gaps = rows(1001).map((c, i) => (i > 0 && i < 1000 && i % 2 === 0 ? "" : c)); // half empty inside, the last cell filled: still 1001 rows long
+      expect((await sheetWith(gaps).handler(post(good))).status).toBe(503);
+      const trailing = [...rows(10), ...Array.from({ length: 2000 }, () => "")]; // 10 rows then blanks
+      expect((await sheetWith(trailing).handler(post(good, { "x-nf-client-connection-ip": "5.6.7.8" }))).status).toBe(200);
     });
   });
 });
