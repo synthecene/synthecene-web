@@ -1,0 +1,18 @@
+{
+  "name": "synthecene-web-functions",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Netlify function tooling for the Synthecene site (the Angular app lives in web/).",
+  "scripts": {
+    "test": "vitest run --dir netlify",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@netlify/functions": "7.0.0",
+    "@types/node": "22.20.8",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

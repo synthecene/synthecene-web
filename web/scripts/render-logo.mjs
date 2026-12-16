@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, '..', '..');
 const source = process.argv[2] ?? join(repo, 'design', 'synthecene-logo-31.jpeg');
-const outDir = join(repo, 'web', 'public');
+const outDir = process.env.OUT_DIR ?? join(repo, 'web', 'public');
 
 function findChrome() {
   if (process.env.CHROME_PATH) return process.env.CHROME_PATH;

@@ -1,0 +1,15 @@
+<a class="skip" href="#main" (click)="skipToContent($event)">Skip to content</a>
+<header class="nav">
+  <a class="brand" routerLink="/">
+    <img src="icon-64.png" width="28" height="28" alt="" />
+    <span>Synthecene</span>
+  </a>
+  <nav aria-label="Main">
+    <a routerLink="/about" routerLinkActive="active" ariaCurrentWhenActive="page">About</a>
+    <a routerLink="/products" routerLinkActive="active" ariaCurrentWhenActive="page">Products</a>
+    <a routerLink="/contact" routerLinkActive="active" ariaCurrentWhenActive="page">Contact</a>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+  <router-outlet />
+</main>
