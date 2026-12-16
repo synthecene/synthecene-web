@@ -87,9 +87,12 @@ describe('page metadata', () => {
   it('lets the pages render their content', async () => {
     const { go, el } = await setup();
     await go('/contact');
-    expect(el.querySelector('a[href="mailto:info@synthecene.ai"]')).not.toBeNull();
+    expect(el.querySelector('table.facts th[scope="row"]')?.textContent).toBe('General contact');
+    expect(el.querySelector('table.facts a[href="mailto:info@synthecene.ai"]')).not.toBeNull();
+    expect(el.querySelector('h1')?.classList.contains('sr-only')).toBe(true);
     await go('/products');
     expect(el.querySelector('h1')?.textContent).toBe('Products');
+    expect(el.querySelector('h1')?.classList.contains('sr-only')).toBe(true);
     expect(el.querySelector('main')?.textContent).toContain('Coming soon');
     expect(el.querySelector('app-waitlist-form')).not.toBeNull();
     await go('/products/synthdeck');

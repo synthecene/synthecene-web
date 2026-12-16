@@ -6,7 +6,7 @@ import { WaitlistForm } from '../../waitlist/waitlist-form';
   imports: [WaitlistForm],
   template: `
     <div class="content">
-      <h1 tabindex="-1">Products</h1>
+      <h1 class="sr-only" tabindex="-1">Products</h1>
       <p class="soon">Coming soon</p>
       <app-waitlist-form source="/products" />
     </div>

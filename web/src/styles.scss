@@ -66,3 +66,14 @@ p { margin: 0 0 1rem; }
 .secondary { color: var(--text-secondary); }
 
 .content { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+
+// Borderless two-column table (About, Contact); stacks on narrow screens.
+table.facts { border-collapse: collapse; border: 0; width: 100%; }
+table.facts th, table.facts td { border: 0; padding: 0.75rem 0; vertical-align: top; text-align: left; }
+table.facts th {
+  width: 11rem; padding-right: 2rem; font-family: ui-serif, Georgia, 'Times New Roman', serif; font-weight: 500; font-size: 1.25rem;
+}
+@media (max-width: 600px) {
+  table.facts th, table.facts td { display: block; width: auto; padding: 0.25rem 0; }
+  table.facts td { padding-bottom: 1.25rem; }
+}

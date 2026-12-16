@@ -4,9 +4,15 @@ import { Component } from '@angular/core';
   selector: 'app-contact',
   template: `
     <div class="content">
-      <h1 tabindex="-1">Contact</h1>
-      <h2>General contact</h2>
-      <p><a href="mailto:info&#64;synthecene.ai">info&#64;synthecene.ai</a></p>
+      <h1 class="sr-only" tabindex="-1">Contact</h1>
+      <table class="facts">
+        <tbody>
+          <tr>
+            <th scope="row">General contact</th>
+            <td><a href="mailto:info&#64;synthecene.ai">info&#64;synthecene.ai</a></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   `,
 })

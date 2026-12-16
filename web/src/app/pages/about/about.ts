@@ -5,7 +5,7 @@ import { Component } from '@angular/core';
   template: `
     <div class="content">
       <h1 class="sr-only" tabindex="-1">About</h1>
-      <table>
+      <table class="facts">
         <tbody>
           <tr>
             <th scope="row">What we are for</th>
@@ -22,15 +22,6 @@ import { Component } from '@angular/core';
         </tbody>
       </table>
     </div>
-  `,
-  styles: `
-    table { border-collapse: collapse; border: 0; width: 100%; }
-    th, td { border: 0; padding: 0.75rem 0; vertical-align: top; text-align: left; }
-    th { width: 11rem; padding-right: 2rem; font-family: ui-serif, Georgia, 'Times New Roman', serif; font-weight: 500; font-size: 1.25rem; }
-    @media (max-width: 600px) {
-      th, td { display: block; width: auto; padding: 0.25rem 0; }
-      td { padding-bottom: 1.25rem; }
-    }
   `,
 })
 export class About {}
