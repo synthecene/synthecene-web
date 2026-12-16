@@ -2,12 +2,12 @@
   "schema": "synth-run/1",
   "run": "Initial",
   "title": "Initial Web Portal",
-  "revision": 63,
+  "revision": 64,
   "requests": [
     "design/runs/RUN-Initial/request.md"
   ],
   "target": "synth://root/initial-web-portal",
-  "status": "waiting",
+  "status": "running",
   "workflow": {
     "name": "codesign",
     "basis": "changed"
@@ -198,14 +198,7 @@
       ]
     }
   ],
-  "open_work": [
-    {
-      "kind": "item",
-      "id": "01MA09JZ4GKJSQWFR2VA3T46B9",
-      "step": "19",
-      "owes": "Merge Approval for worktree-Initial head bf848e0d62d8612bcdd7f5e5a395837e6eaef993"
-    }
-  ],
+  "open_work": [],
   "branches": [
     {
       "name": "worktree-Initial",
@@ -320,6 +313,17 @@
       "attachments": [],
       "commits": [
         "1ced33baf1254547ecd39c182b3077997f9070e4"
+      ],
+      "date": "2026-12-16"
+    },
+    {
+      "step": "19",
+      "item": "01MA09JZ4GKJSQWFR2VA3T46B9",
+      "client_key": "Initial-19-1",
+      "answer": "approved",
+      "attachments": [],
+      "commits": [
+        "bf848e0d62d8612bcdd7f5e5a395837e6eaef993"
       ],
       "date": "2026-12-16"
     }
@@ -729,7 +733,15 @@
       "date": "2026-12-16",
       "step": "19",
       "note": "Merge Approval asked (item 01MA09JZ4GKJSQWFR2VA3T46B9); the attachment carries a pointer to the five FEAT files instead of their text (they are in the commits)"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "Merge Approval answered approved; later commits change only the run record; main unchanged at 7ab9023; fast-forwarding"
     }
   ],
-  "next_action": null
+  "next_action": {
+    "step": "19",
+    "text": "fast-forward main to the approved head, then close"
+  }
 }
