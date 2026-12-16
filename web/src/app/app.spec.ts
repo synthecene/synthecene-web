@@ -91,7 +91,7 @@ describe('page metadata', () => {
     await go('/products');
     expect(el.querySelector('h1')?.textContent).toBe('Products');
     expect(el.querySelector('main')?.textContent).toContain('Coming soon');
-    expect(el.querySelector('app-waitlist-form')).toBeNull();
+    expect(el.querySelector('app-waitlist-form')).not.toBeNull();
     await go('/products/synthdeck');
     expect(el.querySelector('h1')?.textContent).toBe('Page not found');
     await go('/');
