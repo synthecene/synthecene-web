@@ -4,7 +4,7 @@ import { Component } from '@angular/core';
   selector: 'app-about',
   template: `
     <div class="content">
-      <h1 tabindex="-1">About</h1>
+      <h1 class="sr-only" tabindex="-1">About</h1>
       <table>
         <tbody>
           <tr>
