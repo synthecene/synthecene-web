@@ -46,3 +46,5 @@ Triage answered at step 19 (item 01MA0529Z7YT3RBVK9SA5NFG8B): t11, t12, t14, t16
 37. METHOD, found by the review of the retry: the module-level token cache is shared by concurrent requests; a 401 in one empties a fresh token of another (an extra fetch only). item:
 38. FEAT, found by the review of the retry: no log marker tells a retried 401 or a token-endpoint 401 apart from a plain one. item:
 37 and 38: triage not yet asked; they are asked with the final triage before the merge approval.
+39. BUG, found by the review of the round 4 fixes (step 19): docs/DEPLOYMENT.md's "list is full" bullet does not say the cap counts column A (README and the design paragraph do). Documentation wording only. Confirmed. item: none
+40. FEAT, found by the review of the round 4 fixes: each sign-up downloads up to 1001 cells of column A; a bounded read would be cheaper if the grid-size worry proves unfounded. A known trade-off, not a defect. item:

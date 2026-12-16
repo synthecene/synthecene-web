@@ -2,7 +2,7 @@
   "schema": "synth-run/1",
   "run": "Initial",
   "title": "Initial Web Portal",
-  "revision": 53,
+  "revision": 54,
   "requests": [
     "design/runs/RUN-Initial/request.md"
   ],
@@ -203,10 +203,10 @@
       "owes": "Code Findings question: request time limit (deadline), asked alone"
     },
     {
-      "kind": "agent",
-      "id": "a8273424db89ce57c",
+      "kind": "item",
+      "id": "01MA082C38MD81NTHRJQZ64TFK",
       "step": "19",
-      "owes": "review of the round 4 fixes and the t26 fix; base af04ce0c66486b9018dcfeb7619e0f2fe17a5169, sent head b108f3911d9125723d2d56e5c6da4df3a9191965"
+      "owes": "Code Findings round 5: docs wording (fix now or accept open)"
     }
   ],
   "branches": [
@@ -662,6 +662,11 @@
       "date": "2026-12-16",
       "step": "19",
       "note": "review launched (sonnet, base af04ce0, head b108f39)"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "review a827342: lgtm at b108f39, no blocking finding; one doc wording defect (follow-up 39); Code Findings round 5 asked (item 01MA082C38MD81NTHRJQZ64TFK)"
     }
   ],
   "next_action": null

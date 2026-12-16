@@ -106,3 +106,7 @@ One isolated sonnet reviewer, base `2e80630`, head sent and reviewed `af04ce0c66
 * **deadline** (real, minor, rare): with the retry, one request can make up to six Google calls of 5 s each (30 s) against Netlify's 10 s default limit; a shared overall deadline would bound it.
 
 Reviewer follow-ups: the token cache is shared by concurrent requests (a 401 in one can discard a fresh token of another: only an extra fetch); no log marker tells a retried 401 or a token-endpoint 401 apart.
+
+## Review of the round 4 fixes and the t26 fix (step 19)
+
+One isolated sonnet reviewer, base `af04ce0`, head sent and reviewed `b108f3911d9125723d2d56e5c6da4df3a9191965`; only ledger commits above it. Status `lgtm`, no blocking finding. The whole-column read, the docs about the 401 retry, the new retry tests and the `finally` in the destroy test are confirmed. One non-blocking finding, a document wording gap (follow-up 39): docs/DEPLOYMENT.md's "list is full" bullet does not say the cap counts column A (README and the design paragraph do). Reviewer follow-up: the whole-column read downloads up to 1001 cells per sign-up, a known trade-off (follow-up 40, not a defect). The operator is asked (`Code Findings · Round 5`) and, separately, about the request time limit (follow-up 36).
