@@ -2,12 +2,12 @@
   "schema": "synth-run/1",
   "run": "Initial",
   "title": "Initial Web Portal",
-  "revision": 42,
+  "revision": 43,
   "requests": [
     "design/runs/RUN-Initial/request.md"
   ],
   "target": "synth://root/initial-web-portal",
-  "status": "waiting",
+  "status": "running",
   "workflow": {
     "name": "codesign",
     "basis": "changed"
@@ -195,14 +195,7 @@
       "source": "workflow"
     }
   ],
-  "open_work": [
-    {
-      "kind": "item",
-      "id": "01MA0529Z7YT3RBVK9SA5NFG8B",
-      "step": "19",
-      "owes": "Triage table: nine follow-ups (t11 to t18, t26)"
-    }
-  ],
+  "open_work": [],
   "branches": [
     {
       "name": "worktree-Initial",
@@ -210,10 +203,10 @@
       "parent": null,
       "state": "stacked",
       "base": "7ab9023b15d33a666bba880699d40977e25355b2",
-      "head": "f49aca7cda7aad1ee96bcefe95df13adee535c43",
-      "reviewed_head": "f49aca7cda7aad1ee96bcefe95df13adee535c43",
-      "review": "lgtm",
-      "review_rounds": 1
+      "head": "fb2c383c376434d7f984a309faa4e3d66c1584b7",
+      "reviewed_head": null,
+      "review": "changes-needed",
+      "review_rounds": 0
     }
   ],
   "approvals": [
@@ -541,7 +534,55 @@
       "date": "2026-12-16",
       "step": "19",
       "note": "presubmit agent returned ready, level worktree-Initial checks passed, no baseline failures, no followups; record check passed (head ddd8cf0 and record ref unchanged, nothing written). Notes: no git hook subcommand and no hook file; no origin/main ref locally. Triage asked (item 01MA0529Z7YT3RBVK9SA5NFG8B)"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "triage answered: t11 t12 t14 t16 fix in this run (t11 with the operator's note: cut off sign-ups at 1000 rows); t13 t15 t17 t18 none; t26 defer left at default, so unanswered. Fix commit fb2c383 (cap 503, token cache, shared pattern test, render with bundled Inter and pixel checks); all checks pass. Branch goes back through code review with 3 new rounds"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "triage t11 fix in this run"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "triage t12 fix in this run"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "triage t14 fix in this run"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "triage t16 fix in this run"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "triage t13 none"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "triage t15 none"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "triage t17 none"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "triage t18 none"
     }
   ],
-  "next_action": null
+  "next_action": {
+    "step": "19",
+    "text": "code review of fb2c383 (triage fixes), then presubmit again; ask t26 alone"
+  }
 }
