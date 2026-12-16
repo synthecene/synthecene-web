@@ -439,7 +439,7 @@ describe("waitlist handler", () => {
       expect(g.mock.calls.filter((c) => String(c[0]).includes("oauth2")).length).toBe(1); // no second token
     });
 
-    it("still retries a 401 when time is left, and gives every call a signal that fires within the time left", async () => {
+    it("still retries a 401 when time is left, and gives every call an abort signal", async () => {
       const state = { t: 0 };
       const g = slowGoogle(1000, state); // token 1 s, read 1 s (401), token, read, append: 5 s in all
       await appendRow(g as unknown as typeof fetch, env(), row, 0, () => state.t);
@@ -455,5 +455,22 @@ describe("waitlist handler", () => {
       const asked = spy.mock.calls.map((c) => c[0]);
       expect(asked).toEqual([5000, 5000, 3000, 500]); // each call is capped at 5 s and at the time left; the append is never made
     });
+  });
+
+  it("answers 502 and logs timeout when the shared budget runs out", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    let t = 0;
+    vi.spyOn(Date, "now").mockImplementation(() => t); // restored by afterEach
+    let reads = 0;
+    const g = vi.fn(async (url: string | URL | Request) => {
+      const u = String(url);
+      t += 5000; // every Google call takes 5 s of the clock
+      if (u.includes("oauth2")) return ok({ access_token: "tok", expires_in: 3600 });
+      return reads++ === 0 ? new Response("{}", { status: 401 }) : new Response("{}");
+    });
+    const { handler } = setup({ fetch: g as unknown as typeof fetch });
+    expect((await handler(post(good))).status).toBe(502);
+    expect(JSON.stringify(spy.mock.calls)).toContain('"timeout"');
+    expect(g.mock.calls.filter((c) => String(c[0]).includes("oauth2")).length).toBe(1); // no retry: no time left
   });
 });
