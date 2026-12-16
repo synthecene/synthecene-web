@@ -31,7 +31,7 @@ const open = async (size = { width: 1280, height: 800 }) => {
   return page;
 };
 
-const routes = [['/', 'Synthecene'], ['/about', 'About'], ['/products', 'Products'], ['/products/synthdeck', 'synthdeck'], ['/contact', 'Contact']];
+const routes = [['/', 'Synthecene'], ['/about', 'About'], ['/products', 'Products'], ['/contact', 'Contact']];
 let page = await open();
 for (const [path, h1] of routes) {
   const res = await page.goto(origin + path);
@@ -49,10 +49,10 @@ await page.goto(origin + '/');
 const box = await page.locator('main h1').boundingBox();
 need(Math.abs(box.x + box.width / 2 - 640) < 3, 'home heading is not horizontally centered');
 need(box.y > 300 && box.y < 520, `home heading is not vertically centered (y=${Math.round(box.y)})`);
-// navigation: current item is bold and marked; Products stays current on /products/synthdeck
-await page.goto(origin + '/products/synthdeck');
+// navigation: current item is bold and marked
+await page.goto(origin + '/products');
 const cur = page.locator('nav a[aria-current="page"]');
-need((await cur.count()) === 1 && (await cur.innerText()) === 'Products', 'Products must be the current nav item on /products/synthdeck');
+need((await cur.count()) === 1 && (await cur.innerText()) === 'Products', 'Products must be the current nav item on /products');
 need(Number(await cur.evaluate((e) => getComputedStyle(e).fontWeight)) >= 600, 'current nav item must be bold');
 // focus moves to the h1 after a route change
 await page.click('nav a[href="/about"]');

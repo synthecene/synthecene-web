@@ -20,12 +20,6 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/products/products').then((m) => m.Products),
   },
   {
-    path: 'products/synthdeck',
-    title: 'synthdeck',
-    data: { description: 'synthdeck: a human-centered portal for working with your agent swarms.' },
-    loadComponent: () => import('./pages/synthdeck/synthdeck').then((m) => m.Synthdeck),
-  },
-  {
     path: 'contact',
     title: 'Contact',
     data: { description: 'Contact Synthecene: info@synthecene.ai.' },

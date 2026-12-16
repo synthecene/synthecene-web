@@ -31,14 +31,6 @@ describe('App navigation', () => {
     expect(current[0].classList.contains('active')).toBe(true);
   });
 
-  it('treats /products/synthdeck as Products', async () => {
-    const { go, el } = await setup();
-    await go('/products/synthdeck');
-    const current = el.querySelectorAll('nav a[aria-current="page"]');
-    expect(current.length).toBe(1);
-    expect(current[0].textContent?.trim()).toBe('Products');
-  });
-
   it('marks no section current on the home page', async () => {
     const { go, el } = await setup();
     await go('/');
@@ -73,7 +65,6 @@ describe('page metadata', () => {
       '/': 'Synthecene',
       '/about': 'About · Synthecene',
       '/products': 'Products · Synthecene',
-      '/products/synthdeck': 'synthdeck · Synthecene',
       '/contact': 'Contact · Synthecene',
       '/nowhere': 'Page not found · Synthecene',
     };
@@ -99,10 +90,10 @@ describe('page metadata', () => {
     expect(el.querySelector('a[href="mailto:info@synthecene.ai"]')).not.toBeNull();
     await go('/products');
     expect(el.querySelectorAll('mat-card').length).toBe(3);
-    expect(el.querySelectorAll('mat-card a').length).toBe(1);
+    expect(el.querySelectorAll('mat-card a').length).toBe(0);
     expect(el.querySelector('app-waitlist-form')).not.toBeNull();
     await go('/products/synthdeck');
-    expect(el.querySelector('app-waitlist-form')).not.toBeNull();
+    expect(el.querySelector('h1')?.textContent).toBe('Page not found');
     await go('/');
     expect(el.querySelector('main a[href="/products"]')?.textContent).toContain('See our products');
   });
