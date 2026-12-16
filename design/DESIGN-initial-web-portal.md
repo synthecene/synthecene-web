@@ -33,13 +33,15 @@ browser ──► Netlify CDN ──► static Angular build (index.html + hashe
   `deck.synthecene.ai` is out of scope and only noted in the README.
 * **Routing.** `/`, `/about`, `/products`, `/products/synthdeck`, `/contact`. Netlify rewrites every other path to
   `/index.html` with status 200 (history-API catch-all), and the app shows a short "page not found" view with a link
-  home for unknown routes.
+  home for unknown routes (marked `noindex`). The soft 404 (status 200) is accepted for this release. `/products/synthedeck`
+  (the brief's spelling) redirects with 301 to `/products/synthdeck`.
 * **Waitlist.** One form on `/products`, posting JSON to a Netlify Function. The function validates the email, rejects
   bots, and appends a row (timestamp, email, source page) to a Google Sheet using a service account. Secrets are
   Netlify environment variables, never in the repository.
 * **Logo.** One hand-written SVG is the source of truth: an **S built from stacked layers** in three gray tones, calm and
-  precise. It has a subtle CSS animation (the layers ease a few pixels apart and settle, slowly, on a loop of
-  about 8 seconds) that is switched off under `prefers-reduced-motion` and in all rendered assets. The icon and the name
+  precise. It has a subtle CSS animation: once on load the layers ease a few pixels apart and settle, in 4 seconds or less, then
+  rest (this keeps it inside WCAG 2.2.2, which exempts motion of 5 seconds or less); it plays again on hover or keyboard
+  focus of the logo. It is switched off under `prefers-reduced-motion` and in all rendered assets (Decision 3). The icon and the name
   "Synthecene" are **separate elements** (icon beside the text in the navigation, icon above the text on the home page).
   Rendered from the resting frame by a committed script: favicon (SVG, 32 PNG, ICO with 16/32/48), Apple touch icon
   180, PWA icons 192 and 512, and a 1200x630 social card.
@@ -51,21 +53,23 @@ browser ──► Netlify CDN ──► static Angular build (index.html + hashe
   The design follows both. Domain redirects use Netlify's primary-domain setting
   ([Netlify: domain aliases](https://docs.netlify.com/domains-https/custom-domains/)) with explicit `netlify.toml`
   redirects as a backstop. It departs from the standard only by choosing no server-side rendering (Decision 1).
-* **Decisions (answered by the operator on 2026-12-16, both at the recommended default).** 1. A plain SPA, not
+* **Decisions 3 to 5 (answered with the findings approval):** 3. Logo animation: plays once then rests, replays on hover or focus. 4. Home page links to Products. 5. The brief's `/products/synthedeck` spelling redirects (301) to `/products/synthdeck`.
+* **Decisions (answered by the operator after the interview, both left at the recommended default).** 1. A plain SPA, not
   prerendered. 2. The visitor supplies the email only; the function adds a timestamp and the source page.
-* **Estimated size:** 45 files, 2,600 lines (the lockfile and rendered binary assets not counted).
+* **Estimated size:** 62 files, 3,400 lines (the lockfile and rendered binary assets not counted).
 
 ### Content
 
 All copy comes from the brief with typos fixed.
 
-* **Home:** logo, "Synthecene", "AI accelerating good for the planet", centered horizontally and vertically in the
-  space below the navigation.
+* **Home:** logo, "Synthecene", "AI accelerating good for the planet", and one plain text link "See our products" to
+  `/products`, centered horizontally and vertically in the space below the navigation.
 * **About:** *What we are for*: "We believe that AI has reached a point where it is capable of making a profound
   difference in the quality of life for humans and the health of our planet. The systems and tools we build at
   Synthecene are intended to accelerate research and development in the fields that will bring about a better world."
   *The company*: "Synthecene LLC was founded in 2026."
-* **Products:** three cards, then the waitlist.
+* **Products:** three outlined cards, then the waitlist. Only the synthdeck card has a "Learn more" text link; the synth
+  and services cards are plain text with no link or hover effect, so nothing looks clickable that is not.
   * **synth**: "A coding harness that enables humans to bring their taste and expertise to swarms of SoTA agents."
   * **synthdeck**: "A human-centered portal for working with your agent swarms." Links to `/products/synthdeck`.
   * **Synthecene services**: "A collection of services and tools that agents can use to build and collaborate at the
@@ -103,14 +107,14 @@ Critical issues:
 
 ## Part 3: User Interface
 
-**Style.** White background, off-black text `#1f1f1f`, secondary gray `#595959`, hairline gray `#d9d9d9`; Material 3
+**Style.** White background, off-black text `#1f1f1f`, secondary gray `#595959`, hairline gray `#d9d9d9` (decorative rules only; the email field border is `#595959`, at least 3:1 on white, and the focus indicator is a 2 px off-black outline with 2 px offset on every link, button and field); Material 3
 components used sparingly and restyled to this palette (text buttons, outlined text field, outlined cards). No colour
 accent: the site is gray scale to match the logo. Base size 16 px, content column max 720 px, generous whitespace.
 
 **Navigation** (all pages): left, the icon followed by "Synthecene" (the home link); right, About, Products, Contact.
 The item for the current section is bold, and `/products/synthdeck` counts as Products. A one-pixel horizontal rule
-separates the navigation from the content. On narrow screens the three links stay visible on one row (no menu); the
-icon stays, and the name is kept.
+separates the navigation from the content. At 320 CSS px the links wrap to a second row under the icon and name; all three stay visible, no menu, no horizontal
+scrolling. Each page has a `main` landmark and one `h1`; after a route change focus moves to the `h1` and the page title is updated.
 
 ```
 ┌────────────────────────────────────────────────────────────┐
@@ -122,7 +126,8 @@ icon stays, and the name is kept.
 └────────────────────────────────────────────────────────────┘
 ```
 
-**Waitlist form states:** idle; sending (button disabled with progress text); success ("Thanks, you are on the list."
+**Waitlist form:** a visible label "Email" that stays visible, `autocomplete="email"`, `type="email"`; the invalid state
+sets `aria-invalid="true"` and links the message with `aria-describedby`. **States:** idle; sending (button disabled with progress text); success ("Thanks, you are on the list."
 and the field cleared); invalid email (inline message, field focused); failure ("Something went wrong. Please try again
 or write to info@synthecene.ai."). Messages are in an `aria-live` region.
 
@@ -151,90 +156,138 @@ The work is built in three slices, each its own coding step; the logo gets a des
 the whole site gets one after slice 3.
 
 1. **Logo prototype.** The logo lives with the site.
-   * `web/src/assets/logo/synthecene-mark.svg`: the layered S (animated source).
-   * `web/src/assets/logo/synthecene-mark-static.svg`: the resting frame, no animation, used for renders and as the
+   * `web/public/logo/synthecene-mark.svg`: the layered S (animated source).
+   * `web/public/logo/synthecene-mark-static.svg`: the resting frame, no animation, used for renders and as the
      favicon source.
-   * `web/logo-preview/index.html`: a throwaway page showing the mark at 16, 32, 64 and 256 px, on white and on dark
+   * `web/logo-preview/index.html` (removed in slice 2 once the logo is approved): a throwaway page showing the mark at 16, 32, 64 and 256 px, on white and on dark
      gray, animated and static, with a reduced-motion toggle, for the design-bash. Removed after the logo is approved.
 2. **Render assets and site icon.**
-   * `web/package.json` (minimal, scripts and dev dependencies only: `@resvg/resvg-js` to rasterize SVG and
-     `png-to-ico` to pack the ICO, versions pinned; slice 3 extends this same file with Angular): created in this slice.
-   * `web/scripts/render-logo.mjs`: renders the static SVG to `favicon-32.png`, `favicon.ico` (16/32/48),
+   * `web/package.json` (minimal; slice 3 scaffolds the Angular workspace first and merges these scripts and dev
+     dependencies into the generated file): `@resvg/resvg-js` to rasterize SVG and `png-to-ico` to pack the ICO, versions
+     pinned. `.nvmrc` holds `22` (the README tells a developer to use it).
+   * `web/scripts/render-logo.mjs`: renders the static SVG (text in the social card is drawn with the committed Inter file loaded into resvg, system fonts off, so the output is deterministic) to `favicon-32.png`, `favicon.ico` (16/32/48),
      `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png` and `social-card.png` (1200x630) in `web/public/`;
      deterministic and re-runnable.
-   * `web/public/favicon.svg` (copy of the static mark), `web/public/site.webmanifest`.
+   * `web/public/favicon.svg` (copy of the static mark), `web/public/site.webmanifest` (`name` and `short_name`
+     "Synthecene", `theme_color` and `background_color` `#ffffff`, the 192 and 512 icons, `display` `browser`).
 3. **Angular portal and waitlist function.**
    * `web/package.json` (extended), `web/angular.json`, `web/tsconfig*.json`: Angular workspace with the Material 3 theme.
    * `web/src/index.html`: title, description, Open Graph tags, icon links.
    * `web/src/main.ts`, `web/src/app/app.config.ts`, `web/src/app/app.routes.ts`: bootstrap and lazy routes.
    * `web/src/app/shell/`: navigation and layout (`aria-current`, bold current item).
-   * `web/src/app/logo/logo.component.ts`: inline SVG with the animation and the reduced-motion rule.
+   * `web/src/app/logo/logo.component.ts`: inline SVG with the animation and the reduced-motion rule; a test compares its
+     markup with `web/public/logo/synthecene-mark.svg` so the two cannot drift.
    * `web/src/app/pages/{home,about,products,synthdeck,contact,not-found}/`: the six views.
    * `web/src/app/waitlist/waitlist-form.component.ts`, `waitlist.service.ts`: the form and the `fetch` call.
    * `web/src/styles.scss`, `web/src/theme.scss`: palette, type scale, Inter `@font-face`.
-   * `web/src/assets/fonts/inter-latin-*.woff2` and its licence file (SIL OFL).
-   * `netlify.toml`: `[build] base = "web"`, `command = "npm ci && npm run build"`, `publish = "web/dist/web/browser"`,
-     `[functions] directory = "netlify/functions"`, `node_bundler = "esbuild"` (bundles the function and
-     `google-auth-library`), `NODE_VERSION = "22"`; domain redirects, the SPA rewrite last, and security headers:
-     `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'
-     data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`
-     (`'unsafe-inline'` only for styles, because Angular Material injects style elements), HSTS, `nosniff`,
-     `Referrer-Policy: strict-origin-when-cross-origin`. The function's dependencies live in
-     `netlify/functions/package.json`.
+   * `web/public/fonts/inter-latin-400-normal.woff2`, `inter-latin-600-normal.woff2` and `LICENSE.txt` (SIL OFL), copied
+     from `@fontsource/inter` at a pinned version (the build uses the copies; the package is a dev dependency only).
+     `angular.json` serves `web/public/` as the single static root, sets `optimization.styles.inlineCritical` and
+     `optimization.fonts.inline` to false (so no inline `onload` handler or cross-origin font fetch breaks the CSP), and
+     the unit test runner is the Angular default of the pinned release.
+   * `netlify.toml`, with no `base` (every path is relative to the repository root, per
+     [Netlify file-based configuration](https://docs.netlify.com/configure-builds/file-based-configuration/)):
+     `command = "npm ci && cd web && npm ci && npm run build"`, `publish = "web/dist/web/browser"`,
+     `[functions] directory = "netlify/functions"` with `node_bundler = "esbuild"`, `NODE_VERSION = "22"`. Redirects are
+     host-specific (`https://www.synthecene.ai/*`, `https://synthecene.com/*`, `https://www.synthecene.com/*` to
+     `https://synthecene.ai/:splat`, 301, `force = true`), then `/products/synthedeck` to `/products/synthdeck` (301),
+     then the SPA rewrite last. Headers: `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'
+     'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors
+     'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests` (`'unsafe-inline'` only for styles, because
+     Angular Material injects style elements), `Strict-Transport-Security: max-age=31536000` (no `includeSubDomains`
+     until the `deck.synthecene.ai` plan is known, no `preload`), `X-Content-Type-Options: nosniff`,
+     `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
+     No CORS headers (the form is same-origin). Components may not use `innerHTML`, `bypassSecurityTrust*` or dynamic URL
+     bindings (a lint rule).
+   * Root `package.json` and lockfile: `google-auth-library`, `esbuild`, `netlify-cli` (dev, for `netlify dev`), the
+     function unit-test script. `netlify/functions/tsconfig.json`.
    * `netlify/functions/waitlist.ts`, `netlify/functions/lib/validate.ts`, `netlify/functions/lib/sheets.ts`: the
      function, validation, and the Sheets append with a service-account token.
    * `.env.example`: names of the variables only (`GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`,
-     `WAITLIST_SHEET_ID`).
-   * `README.md` and `design/DESIGN.md` (both written at update-documentation, step 15): `design/DESIGN.md` is the
+     `WAITLIST_SHEET_ID`, `NETLIFY_SITE_NAME`).
+   * Test tooling (pinned dev dependencies): Playwright for the browser checks; `web/scripts/serve-dist.mjs` serves the
+     built site applying the `netlify.toml` headers and rewrites; `web/scripts/check-netlify-toml.mjs` is the static
+     check; spec files sit beside each source file.
+   * `README.md` (also: Node 22 via `.nvmrc`, the sheet is private and who can open it, the single-notification use,
+     hosting providers keep request logs, removal by the operator on request within 14 days, key rotation steps, rate and
+     quota limits) and `design/DESIGN.md` (both written at update-documentation, step 15): `design/DESIGN.md` is the
      index of the project's designs, with one line on what is built and links to `DESIGN-initial-web-portal.md` and
      `what_is_synthecene.md`.
 
 ### Waitlist function behaviour
 
-`POST` only (others get 405). JSON body up to 1 KB.
+`POST` only, `Content-Type: application/json`, Netlify Functions v2 (`Request` and `Response`). The body is read as
+text and its byte length checked (1 KB limit, 413) before `JSON.parse` in a try/catch; every field must be a string
+(otherwise 400).
 
 **Request:** `{"email": string, "website": string (honeypot, empty), "source": string (route path such as "/products")}`;
 `source` must be one of `/products`, `/products/synthdeck` and is otherwise stored as `unknown`.
 **Responses** (JSON `{"ok": boolean, "error"?: string}`, generic messages): 200 success (also the honeypot case);
-400 invalid email or malformed body; 403 bad `Origin`; 405 wrong method; 413 body too large; 429 rate limited;
-502 the Sheets append failed.
+400 invalid email or malformed body or wrong content type; 403 missing or bad `Origin`; 405 wrong method; 413 body too
+large; 429 rate limited; 502 the Sheets append failed.
 
 `email` is trimmed and lower-cased, at most 254 characters, and must match
 `^[a-z0-9][a-z0-9._+-]*@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$` (ASCII only,
-so it cannot start with `=`, `+`, `-` or `@` and holds no quote, space, parenthesis or newline). A hidden `website` field must be empty (honeypot); a filled one gets a normal 200 and no row. The
-`Origin` header must be `https://synthecene.ai` or match `^https://deploy-preview-[0-9]+--<site-name>\.netlify\.app$`
-(the site name is the `NETLIFY_SITE_NAME` setting, a plain name, not a secret). As defence in depth, any
-written cell starting with `=`, `+`, `-` or `@` is prefixed with `'`. Duplicate emails are accepted and appended (no read
-access to the sheet is needed). Errors return a generic JSON message; nothing sensitive is logged. Rate limiting is
-best effort per instance (a small in-memory window); true limits come from Netlify and Google quotas, which the README
-states.
+so it cannot start with `=`, `+`, `-` or `@` and holds no quote, space, parenthesis or newline). A filled honeypot
+`website` gets a normal 200 and no row. The `Origin` header is required: it must be `https://synthecene.ai`, or match
+`^https://deploy-preview-[0-9]+--<site>\.netlify\.app$` where `<site>` is the regex-escaped `NETLIFY_SITE_NAME` (when it
+is unset only the production origin is accepted), or `http://localhost:8888` when `NETLIFY_DEV=true`.
+
+**Sheets append:** `spreadsheets.values.append` on range `Waitlist!A:C`, `valueInputOption=RAW`,
+`insertDataOption=INSERT_ROWS`, OAuth scope `https://www.googleapis.com/auth/spreadsheets`; columns `timestamp` (ISO 8601
+UTC), `email`, `source`; the operator creates the tab and a header row. `GOOGLE_PRIVATE_KEY` has its `\n` sequences
+replaced by newlines. Because RAW stores values literally, no apostrophe prefix is applied: the validated email, the
+fixed `source` list and the server timestamp cannot start with a formula character. Duplicates are accepted and appended.
+
+**Limits and logging.** Rate limit: Netlify's function `config.rateLimit` per IP, plus a small in-memory window of 5
+requests per 10 minutes per `x-nf-client-connection-ip` (a courtesy only, as it resets with each instance); a bot burst
+can still use up the Sheets quota, and then sign-ups get 502 with the retry text, which is accepted for this release.
+Errors return generic messages. On a Sheets failure only the fixed code `sheets_error` and the HTTP status are logged,
+never the error object, message, email or any key material.
+
+**Secrets.** The three secret variables are scoped to the Production context and the Functions runtime only (not to
+builds or deploy previews); previews use no sheet. The service account holds no other IAM role and the sheet is shared
+only with it. The README holds the key-rotation steps. `npm ci` runs with the committed lockfile and `npm audit` is part
+of the build check.
 
 ### Tests
 
 * **unit** Waitlist validation: accepts `a@b.co`, rejects `a@b`, `a@@b.co`, empty, 255 characters, and an email with a
   newline.
 * **unit** Formula injection: an email value of `=HYPERLINK("http://x")@evil.example` is rejected by the validator
-  with status 400, and the cell writer prefixes any value starting with `=`, `+`, `-` or `@` with `'` (fails an
-  implementation that only validates the email).
+  with status 400, and a `source` outside the allowed list is stored as `unknown` (fails an implementation that only
+  trims the email).
+* **unit** Sheets request: the append call carries `valueInputOption=RAW`, `insertDataOption=INSERT_ROWS` and range
+  `Waitlist!A:C`, with the row `[timestamp, email, source]`.
+* **unit** Logging: a Sheets failure whose error text contains a fake private key and the email produces no log output
+  holding either, only `sheets_error` and the status.
 * **unit** Function handler with a mocked Sheets call: `GET` gives 405, an invalid email gives 400 with `ok: false`, an
-  oversize body gives 413, a bad `Origin` gives 403, a deploy-preview `Origin` of this site is accepted, another site's
+  oversize body gives 413 (also when `Content-Length` is absent), a non-JSON content type or a non-string field gives
+  400, a missing or bad `Origin` gives 403, the sixth request in 10 minutes from one IP gives 429, a deploy-preview `Origin` of this site is accepted, another site's
   is not, a filled honeypot
   gives 200 and makes no Sheets call, a valid request makes exactly one append with the timestamp, email and source,
   and a Sheets failure gives 502 with no email in the response or log output.
 * **unit** Navigation component: the current route's link is bold and has `aria-current="page"`, and
   `/products/synthdeck` marks Products.
-* **unit** Waitlist form: invalid email shows the message and does not call the service; success clears the field;
-  failure shows the retry text; messages are in the live region.
-* **unit** Logo component: the animation is not applied when `prefers-reduced-motion: reduce` matches.
+* **unit** Waitlist form: invalid email shows the message, sets `aria-invalid` and `aria-describedby`, and does not call
+  the service; the sending state disables the button; success clears the field; failure shows the retry text; messages
+  are in the live region; the field has a visible label and `autocomplete="email"`; the privacy line is shown under the
+  form on `/products` and `/products/synthdeck`.
+* **unit** Logo component: the animation is not applied when `prefers-reduced-motion: reduce` matches; it runs for 4
+  seconds or less; its inline markup equals the SVG file.
+* **unit** Pages: each route sets its own title and description; Contact has the `mailto:` link; the not-found view has
+  `noindex`; after a route change focus is on the new `h1`.
 * **unit** Render script: generates every listed file at the right pixel size, and the same output twice (deterministic).
 * **real-packages** `ng build` succeeds with no warnings, the output holds no request to another origin (no CDN, font
   or script host), and the build output size is reported.
-* **real-packages** Static check of `netlify.toml`: the SPA rewrite is last, the three alias hosts redirect with 301 and
-  keep the path, and the CSP header has no `unsafe-inline` for scripts.
+* **real-packages** Static check of `netlify.toml`: the SPA rewrite is last, the three alias hosts redirect with 301,
+  `force = true` and keep the path, `/products/synthedeck` redirects with 301, every header listed above is present with
+  the stated value, and the CSP has no `unsafe-inline` for scripts.
 * **real-packages** The built site, served with the `netlify.toml` headers, loads every route with no
   Content-Security-Policy violation in the browser console.
 * **real-packages** Headless-browser run against the built site served with the rewrite: every route loads by direct
-  URL, an unknown route shows the not-found view, there are no console errors, and the home page is centered.
+  URL, an unknown route shows the not-found view, there are no console errors, the home page is centered, and at a
+  320 px viewport there is no horizontal scroll and all three navigation links are visible.
 * **operator** Logo design-bash (step 11) and site design-bash (step 14): the operator approves the rendered logo and
   the site on the running preview.
 * **operator** After the operator's one-time Netlify, DNS and Google setup: `http://` and the three alias hosts land on
@@ -242,6 +295,8 @@ states.
 
 ### Operator setup (reverse centaur tasks, not code)
 
-Create the Netlify site and attach the four domains with `synthecene.ai` as primary; point DNS at Netlify; create the
-Google Cloud service account and a private sheet shared with it as editor; set the three environment variables in
-Netlify. The tasks give each step in order, and pass no secrets through synthdeck.
+Create the Netlify site and attach the four domains with `synthecene.ai` as primary (the operator controls DNS for both
+`synthecene.ai` and `synthecene.com`); point DNS at Netlify; create the Google Cloud service account (no other role) and a
+private sheet with a `Waitlist` tab and a header row, shared with it as editor; set the four environment variables
+(`GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `WAITLIST_SHEET_ID`, `NETLIFY_SITE_NAME`) in Netlify, scoped as
+above; then check that a deploy preview serves the site and that `GET /.netlify/functions/waitlist` answers 405. The tasks give each step in order, and pass no secrets through synthdeck.
