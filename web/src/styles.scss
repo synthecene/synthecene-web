@@ -58,9 +58,9 @@ h2 { font-size: 1.4rem; line-height: 1.3; margin: 2rem 0 0.5rem; }
 }
 .kicker { font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-secondary); margin: 0 0 1rem; }
 .btn {
-  display: inline-block; border: 1px solid var(--text); color: var(--text); text-decoration: none;
+  display: inline-block; border: 1px solid #8a8a8a; border-radius: 4px; color: var(--text); text-decoration: none;
   padding: 0.7rem 1.6rem; margin-top: 0.5rem;
-  &:hover { background: var(--text); color: #fff; }
+  &:hover { background: var(--text); border-color: var(--text); color: #fff; }
 }
 p { margin: 0 0 1rem; }
 .secondary { color: var(--text-secondary); }
