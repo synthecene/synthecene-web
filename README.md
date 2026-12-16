@@ -83,8 +83,8 @@ previews of this site, and `localhost:8888` only under `netlify dev`).
   `info@synthecene.ai` is removed from the sheet; do it within 14 days. Keep the sheet private to the people who send
   the notice.
 * **Limits:** the list stops once the `Waitlist` tab holds more than 1000 rows, header included (`MAX_ROWS` in
-  `netlify/functions/lib/sheets.ts`): the function reads the first 1001 cells of column A before each write and answers
-  `503` when the 1001st is filled, so the last sign-up stored makes row 1001. The check is best effort: sign-ups that
+  `netlify/functions/lib/sheets.ts`): the function reads column A of the tab before each write and answers
+  `503` when it holds more than 1000 values, so the last sign-up stored makes row 1001. The check is best effort: sign-ups that
   arrive together can pass it together. The page then tells the person to write to `info@synthecene.ai`. Netlify's rate limit (10 requests per minute per address) plus 5 per 10 minutes per address in the
   function's memory (best effort, since function instances come and go). The Sheets API allows about 60 writes per
   minute on a normal quota, far above what the limits above let through.

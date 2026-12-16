@@ -225,11 +225,11 @@ describe("waitlist handler", () => {
       expect(JSON.stringify(vi.mocked(console.error).mock.calls)).toContain("waitlist_full");
     });
 
-    it("reads only as far as one row past the cap", async () => {
+    it("reads the whole of column A", async () => {
       const { handler, fetchMock } = setup();
       await handler(post(good));
       const read = String(fetchMock.mock.calls[1]![0]);
-      expect(decodeURIComponent(read)).toContain(`Waitlist!A1:A${MAX_ROWS + 1}`);
+      expect(decodeURIComponent(read)).toContain("Waitlist!A:A"); // the column, not a fixed range past a small grid
     });
 
     it("answers 502 when the row count cannot be read", async () => {
@@ -321,13 +321,12 @@ describe("waitlist handler", () => {
           appended.push(JSON.parse(init!.body as string));
           return new Response("{}", { status: 200 });
         }
-        const m = u.match(/Waitlist!A1:A(\d+)/);
-        expect(m, "the read must ask for a column A range from A1").not.toBeNull();
-        const cells = column.slice(0, Number(m![1]));
+        expect(u, "the read must ask for the whole of column A").toContain("Waitlist!A:A");
+        const cells = column;
         let last = cells.length;
         while (last > 0 && cells[last - 1] === "") last--;
         const values = cells.slice(0, last).map((c) => (c === "" ? [] : [c]));
-        return new Response(JSON.stringify(values.length ? { range: "Waitlist!A1:A" + m![1], values } : { range: "Waitlist!A1:A" + m![1] }), { status: 200 });
+        return new Response(JSON.stringify(values.length ? { range: "Waitlist!A1:A" + cells.length, values } : { range: "Waitlist!A1:A" + cells.length }), { status: 200 });
       });
       return { fetchMock, appended, handler: setup({ fetch: fetchMock as unknown as typeof fetch }).handler };
     }
@@ -339,8 +338,8 @@ describe("waitlist handler", () => {
       ["999 rows", rows(999), 200],
       ["exactly 1000 rows: the last sign-up still fits", rows(1000), 200],
       ["1001 rows: full", rows(1001), 503],
-      ["5000 rows: full, and only the first 1001 cells are asked for", rows(5000), 503],
-    ] as [string, string[], number][])("%s answers %i", async (_name, column, status) => {
+      ["5000 rows: full", rows(5000), 503],
+    ] as [string, string[], number][])("%s", async (_name, column, status) => {
       vi.spyOn(console, "error").mockImplementation(() => {});
       const { handler, appended } = sheetWith(column);
       expect((await handler(post(good))).status).toBe(status);
@@ -353,6 +352,64 @@ describe("waitlist handler", () => {
       expect((await sheetWith(gaps).handler(post(good))).status).toBe(503);
       const trailing = [...rows(10), ...Array.from({ length: 2000 }, () => "")]; // 10 rows then blanks
       expect((await sheetWith(trailing).handler(post(good, { "x-nf-client-connection-ip": "5.6.7.8" }))).status).toBe(200);
+    });
+  });
+
+  describe("one retry after a 401", () => {
+    const urls = (f: ReturnType<typeof vi.fn>) => f.mock.calls.map((c) => String(c[0]));
+    const count = (f: ReturnType<typeof vi.fn>, part: string) => urls(f).filter((u) => u.includes(part)).length;
+    /** A Google that answers `statuses[n]` to the n-th call that is not the token endpoint (200 when the list runs out). */
+    function google(statuses: number[], tokenStatuses: number[] = []) {
+      let sheets = 0;
+      let tokens = 0;
+      return vi.fn(async (url: string | URL | Request) => {
+        const u = String(url);
+        if (u.includes("oauth2")) {
+          const st = tokenStatuses[tokens++] ?? 200;
+          return st === 200 ? ok({ access_token: "tok" + tokens, expires_in: 3600 }) : new Response("{}", { status: st });
+        }
+        const st = statuses[sheets++] ?? 200;
+        if (st !== 200) return new Response("{}", { status: st });
+        return u.includes(":append") ? new Response("{}") : new Response(JSON.stringify({ values: [["time"]] }));
+      });
+    }
+
+    it("stores the row once when the append itself is refused with 401 the first time", async () => {
+      const g = google([200, 401]); // the count read passes, the append is refused, then everything passes
+      const { handler } = setup({ fetch: g as unknown as typeof fetch });
+      expect((await handler(post(good))).status).toBe(200);
+      expect(count(g, "oauth2")).toBe(2); // a new token for the retry
+      expect(count(g, ":append")).toBe(2); // the refused append, then the one that stored the row (the 401 stored nothing)
+    });
+
+    it("tries once more after a 401 from the token endpoint, and then answers 502", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const g = google([], [401, 401, 401]);
+      const { handler } = setup({ fetch: g as unknown as typeof fetch });
+      expect((await handler(post(good))).status).toBe(502);
+      expect(count(g, "oauth2")).toBe(2); // two attempts, never three
+      expect(count(g, "sheets.googleapis.com")).toBe(0);
+    });
+
+    it("does not retry any other error: a 500 on the read is one token and one read", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const g = google([500]);
+      const { handler } = setup({ fetch: g as unknown as typeof fetch });
+      expect((await handler(post(good))).status).toBe(502);
+      expect(count(g, "oauth2")).toBe(1);
+      expect(count(g, "sheets.googleapis.com")).toBe(1);
+    });
+
+    it("does not retry a full list", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const g = vi.fn(async (url: string | URL | Request) =>
+        String(url).includes("oauth2")
+          ? ok({ access_token: "tok", expires_in: 3600 })
+          : new Response(JSON.stringify({ values: Array.from({ length: MAX_ROWS + 1 }, () => ["x"]) })),
+      );
+      const { handler } = setup({ fetch: g as unknown as typeof fetch });
+      expect((await handler(post(good))).status).toBe(503);
+      expect(count(g, "oauth2")).toBe(1);
     });
   });
 });

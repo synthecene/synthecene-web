@@ -123,8 +123,9 @@ async function write(
     return new SheetsError(status);
   };
 
-  // One more row than the cap is read: if it is there, the sheet is over the cap.
-  const countRes = await fetchFn(`${base}${encodeURIComponent(`Waitlist!A1:A${MAX_ROWS + 1}`)}`, {
+  // The whole of column A is read (not a fixed range, which a new tab's smaller grid might refuse). It cannot grow far
+  // past the cap, because past the cap nothing is written.
+  const countRes = await fetchFn(`${base}${encodeURIComponent("Waitlist!A:A")}`, {
     signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
     headers: auth,
   });

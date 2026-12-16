@@ -347,9 +347,9 @@ earlier one disagree, this one wins**.
   gone. After code review round 1 the function also gives each Google call a 5 second timeout (a slow call answers 502),
   and the in-memory limiter forgets quiet addresses. The honeypot field's HTML name is `hp-7c3e1f` so that browsers do not
   autofill it; the JSON key stays `website`. After the triage at presubmit it also stops taking sign-ups once the `Waitlist`
-  tab holds more than 1000 rows, header included (it reads the first 1001 cells of column A before each write; answer 503, logged as `waitlist_full`;
+  tab holds more than 1000 rows, header included (it reads column A of the tab before each write; answer 503, logged as `waitlist_full`;
   the form then asks the person to write to `info@synthecene.ai`), and keeps its Google access token in module memory until
-  a minute before it expires (a 401 from Google empties it).
+  a minute before it expires (a 401 from Google empties it and the whole write is tried once more with a new token; a second 401 answers 502).
 * **Decisions superseded.** Decision 4 (the home "See our products" link) now reads as a button, not a text link. Decision
   5 and the route table lose `/products/synthdeck`.
 * **Evolution record.** `design/runs/RUN-Initial/evolve-site/` holds both rounds (generator scripts, `meta.json`,
