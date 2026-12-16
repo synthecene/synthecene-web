@@ -1,0 +1,27 @@
+{
+  "round": 1,
+  "n": 4,
+  "references": [
+    "cvoya.com",
+    "thinkingmachines.ai",
+    "discoveryloop.com"
+  ],
+  "variants": {
+    "a": {
+      "name": "Quiet",
+      "about": "Text first, white, one teal accent for links and the button. Closest to what you have now."
+    },
+    "b": {
+      "name": "Editorial",
+      "about": "Numbered sections, serif headings, gold rules, left-aligned. Calm and deliberate."
+    },
+    "c": {
+      "name": "Landscape",
+      "about": "The logo is the hero; its gold, green and teal become a top band, card edges and buttons."
+    },
+    "d": {
+      "name": "Statement",
+      "about": "Big left-aligned headline and a quote, product list as rows, deep green accent."
+    }
+  }
+}
