@@ -1,0 +1,533 @@
+{
+  "schema": "synth-run/1",
+  "run": "Initial",
+  "title": "Initial Web Portal",
+  "revision": 40,
+  "requests": [
+    "design/runs/RUN-Initial/request.md"
+  ],
+  "target": "synth://root/initial-web-portal",
+  "status": "running",
+  "workflow": {
+    "name": "codesign",
+    "basis": "changed"
+  },
+  "branch": "worktree-Initial",
+  "synthdeck": {
+    "project": "synthecene-web",
+    "task": "Initial Web Portal",
+    "agent": "synth"
+  },
+  "bbs": null,
+  "plan_id": "tp_01M9XR7NYP0JEREFR17K6HVW03",
+  "plan": [
+    {
+      "id": "1",
+      "talent": "setup-workspace",
+      "status": "done",
+      "source": "workflow"
+    },
+    {
+      "id": "2",
+      "talent": "document-state",
+      "status": "done",
+      "source": "workflow",
+      "outputs": [
+        "design/runs/RUN-Initial/project-notes.md"
+      ]
+    },
+    {
+      "id": "3",
+      "talent": "design-reflection",
+      "status": "done",
+      "source": "workflow",
+      "outputs": [
+        "design/runs/RUN-Initial/reflection.md"
+      ]
+    },
+    {
+      "id": "4",
+      "talent": "design-interview",
+      "status": "done",
+      "source": "workflow",
+      "outputs": [
+        "design/runs/RUN-Initial/interview-notes.md"
+      ]
+    },
+    {
+      "id": "5",
+      "talent": "design-draft",
+      "status": "skipped",
+      "source": "rule"
+    },
+    {
+      "id": "6",
+      "talent": "design-formal",
+      "status": "skipped",
+      "source": "rule"
+    },
+    {
+      "id": "7",
+      "talent": "design-minimalist",
+      "status": "done",
+      "source": "operator",
+      "outputs": [
+        "design/done/DESIGN-initial-web-portal.md"
+      ]
+    },
+    {
+      "id": "8",
+      "talent": "critique-comprehension",
+      "status": "done",
+      "source": "workflow"
+    },
+    {
+      "id": "9.1",
+      "talent": "critique-tech-design",
+      "status": "done",
+      "source": "workflow",
+      "group": "9"
+    },
+    {
+      "id": "9.2",
+      "talent": "critique-user-design",
+      "status": "done",
+      "source": "workflow",
+      "group": "9"
+    },
+    {
+      "id": "9.3",
+      "talent": "critique-security",
+      "status": "done",
+      "source": "workflow",
+      "group": "9"
+    },
+    {
+      "id": "9.4",
+      "talent": "critique-readiness",
+      "status": "done",
+      "source": "workflow",
+      "group": "9"
+    },
+    {
+      "id": "10",
+      "talent": "coding",
+      "status": "done",
+      "source": "workflow",
+      "target": "slice 1: logo seed variants (SVG) and the variants page",
+      "outputs": [
+        "web/logo-preview/build.mjs",
+        "web/logo-preview/serve.mjs",
+        "web/logo-preview/index.html",
+        "design/runs/RUN-Initial/evolve-logo/round-1/"
+      ]
+    },
+    {
+      "id": "11",
+      "talent": "evolutionary-design",
+      "status": "done",
+      "source": "operator",
+      "target": "logo",
+      "outputs": [
+        "design/runs/RUN-Initial/evolve-logo/"
+      ]
+    },
+    {
+      "id": "12",
+      "talent": "design-bash",
+      "status": "done",
+      "source": "operator",
+      "target": "logo"
+    },
+    {
+      "id": "13",
+      "talent": "coding",
+      "status": "done",
+      "source": "workflow",
+      "target": "slice 2: render logo assets and site icon",
+      "outputs": [
+        "web/scripts/render-logo.mjs",
+        "web/public/"
+      ]
+    },
+    {
+      "id": "14",
+      "talent": "coding",
+      "status": "done",
+      "source": "workflow",
+      "target": "slice 3: Angular portal and Netlify waitlist function"
+    },
+    {
+      "id": "15",
+      "talent": "evolutionary-design",
+      "status": "done",
+      "source": "operator",
+      "target": "site look"
+    },
+    {
+      "id": "16",
+      "talent": "design-bash",
+      "status": "done",
+      "source": "operator",
+      "target": "site as a whole"
+    },
+    {
+      "id": "17",
+      "talent": "update-documentation",
+      "status": "done",
+      "source": "workflow",
+      "target": "also publish the evolutionary-design instructions",
+      "outputs": []
+    },
+    {
+      "id": "18",
+      "talent": "code-review",
+      "status": "done",
+      "source": "rule",
+      "outputs": [
+        "design/runs/RUN-Initial/code-review-run.md"
+      ]
+    },
+    {
+      "id": "19",
+      "talent": "presubmit",
+      "status": "pending",
+      "source": "workflow"
+    }
+  ],
+  "open_work": [],
+  "branches": [
+    {
+      "name": "worktree-Initial",
+      "worktree": "/home/sublogical/dp/sc/synthecene-web/.claude/worktrees/Initial",
+      "parent": null,
+      "state": "stacked",
+      "base": "7ab9023b15d33a666bba880699d40977e25355b2",
+      "head": "f49aca7cda7aad1ee96bcefe95df13adee535c43",
+      "reviewed_head": "f49aca7cda7aad1ee96bcefe95df13adee535c43",
+      "review": "lgtm",
+      "review_rounds": 1
+    }
+  ],
+  "approvals": [
+    {
+      "step": "plan",
+      "item": "01M9XR7NYTESMNQWE7QVVS2EMC",
+      "client_key": "Initial-plan-1",
+      "answer": "approved",
+      "commits": [],
+      "date": "2026-12-15"
+    },
+    {
+      "step": "7",
+      "item": "01M9XX8CXKHDCV9CK3N1B8F0KA",
+      "client_key": "Initial-7-1",
+      "answer": "approved",
+      "commits": [],
+      "attachments": [
+        {
+          "name": "DESIGN-initial-web-portal.md",
+          "commit": "5e393591609879fbd4a5ecb025f8bf903193b8bf"
+        },
+        {
+          "name": "reflection.md",
+          "commit": "9083d1bb8b9f691af6aae05f87301d988ffce958"
+        },
+        {
+          "name": "project-notes.md",
+          "commit": "9083d1bb8b9f691af6aae05f87301d988ffce958"
+        },
+        {
+          "name": "interview-notes.md",
+          "commit": "dd0f7132c223974f15b7fc81eb42b20b879d186b"
+        }
+      ],
+      "date": "2026-12-16"
+    },
+    {
+      "step": "plan",
+      "item": "01M9Y7ZHGY24P8VHP2TXH4B954",
+      "client_key": "Initial-plan-2",
+      "answer": "approved",
+      "commits": [],
+      "date": "2026-12-16"
+    },
+    {
+      "step": "9",
+      "item": "01M9Y78CV98RZDM8FXTGDM5X9X",
+      "client_key": "Initial-9-1",
+      "answer": "approved",
+      "commits": [],
+      "attachments": [
+        {
+          "name": "critique-findings.md",
+          "commit": "896994d96e8513d751445335692f901b543834c1"
+        }
+      ],
+      "date": "2026-12-16"
+    },
+    {
+      "step": "12",
+      "item": "01M9YR2DP6JFSXK99MYF6X93MJ",
+      "client_key": "Initial-12-1",
+      "answer": "approved",
+      "commits": [],
+      "attachments": [
+        {
+          "name": "DESIGN-initial-web-portal.md",
+          "commit": "02af85e97dc1da07e1e101f893321a298ce96f75"
+        }
+      ],
+      "date": "2026-12-16"
+    },
+    {
+      "step": "14",
+      "item": "01M9YRSC024HK0QD4H3AQXBF97",
+      "client_key": "Initial-14-large",
+      "answer": "approved",
+      "attachments": [],
+      "commits": [
+        "27e20cf6c31731721d68846662532ffb1ff590b4"
+      ],
+      "date": "2026-12-16"
+    },
+    {
+      "step": "16",
+      "item": "01M9YT94VCPETWBQKEKHMP22Z1",
+      "client_key": "Initial-16-1",
+      "answer": "approved",
+      "attachments": [],
+      "commits": [
+        "8647f2bc6220313046e396b7d2764c58b04251a2"
+      ],
+      "date": "2026-12-16"
+    },
+    {
+      "step": "17",
+      "item": "01M9YVDFF885NH12YKNTZC7VZW",
+      "client_key": "Initial-17-1",
+      "answer": "approved",
+      "attachments": [],
+      "commits": [
+        "1ced33baf1254547ecd39c182b3077997f9070e4"
+      ],
+      "date": "2026-12-16"
+    }
+  ],
+  "models": {
+    "8": "haiku",
+    "9.1": "sonnet",
+    "9.2": "haiku",
+    "9.3": "sonnet",
+    "9.4": "sonnet",
+    "14.function": "sonnet",
+    "18.1": "sonnet",
+    "18.2": "sonnet"
+  },
+  "log": [
+    {
+      "date": "2026-12-15",
+      "step": "1",
+      "note": "workspace opened; operator committed baseline 40cd8f7 (answered 'I tidied them'); bbs not used"
+    },
+    {
+      "date": "2026-12-15",
+      "step": "plan",
+      "note": "plan revision 1 proposed (codesign changed: design-minimalist single approval; logo and site design-bashes)"
+    },
+    {
+      "date": "2026-12-15",
+      "step": "2",
+      "note": "plan lgtm without edits. document-state and design-reflection written without their own gates (single approval requested); README.md/DESIGN.md deferred to step 15; notes and reflection will be attached to the step 7 approval"
+    },
+    {
+      "date": "2026-12-15",
+      "step": "4",
+      "note": "interview round 1: 5 logo questions, 3 site questions asked"
+    },
+    {
+      "date": "2026-12-15",
+      "step": "4",
+      "note": "all 8 answers received (every recommendation taken; logo motion: subtle SVG animation); no follow-ups needed; interview-notes.md written; closing confirmation folded into step 7 approval"
+    },
+    {
+      "date": "2026-12-15",
+      "step": "7",
+      "note": "design written (commit 5e39359) and sent as one gate plus one 2-row decision table; reflection, project notes and interview notes attached"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "7",
+      "note": "design approved. Decision table rows prerender=Plain SPA and fields=Email only both left at the default (accepted_default): recorded as unreviewed, adopted as recommended. No comments."
+    },
+    {
+      "date": "2026-12-16",
+      "step": "8",
+      "note": "comprehension review (haiku): 9 findings (3 blocking: email rule, render-script manifest order, request/response contract), all fixed in the design text (commit 211b2ea) without operator choices; fixes listed in the step 9 approval list"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "9",
+      "note": "critics returned (tech 7, user 9, security 6 lgtm, readiness 10); all fixed in design commit 896994d; one approval list of 9 fix groups plus a 3-row decision table sent (plan_step 9 is a group id, items stored without a plan step)"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "plan",
+      "note": "operator asked for a new evolutionary-design talent, tried on the logo then the site (each before its design-bash), instructions published as markdown at the end; plan revision 2 proposed (steps 11 and 15 added, later steps renumbered); not yet applied to the ledger plan until approved"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "plan",
+      "note": "plan revision 2 lgtm: evolutionary-design steps 11 (logo) and 15 (site) added, later steps renumbered. Decisions table answered: anim=once then rests, homelink=yes, redirect=no (operator chose against the recommendation; design updated)"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "9",
+      "note": "9 of 9 fix groups approved, no comments; design commit 896994d (plus no-redirect edit) is the accepted design"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "10",
+      "note": "slice 1 built directly on the run branch (eight static SVGs, one static page generator, a tiny socket server: no logic worth a worktree agent); checked with a headless screenshot; variant C adjusted after the first look"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "11",
+      "note": "evolutionary-design round 1 sent: 8 seed variants, page at http://127.0.0.1:4900/"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "11",
+      "note": "round 1: all 8 dropped (\"too blocky and plain\"; inspiration mountains, topography, organic; relax colours in some). Re-seeded round 2 from the comment (8 new variants, generator script kept in round-2). Talent draft updated: ask inspiration before seeding, vary style families, all-dropped re-seeds, new mutations Muse and Relax colour. Run folders renumbered so round-N matches the question title."
+    },
+    {
+      "date": "2026-12-16",
+      "step": "11",
+      "note": "round 2: Like A,B,C; Drop D-H; comment: too boring and cartoonish, more creative and abstract, less bulky. Round 3 sent: elite A unchanged plus 6 mutants/crossovers and 1 wildcard; generator in round-3"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "11",
+      "note": "round 2: Like A,B,C. Round 3: all dropped, operator stopped the evolution (\"not making any progress\") and supplied design/synthecene-logo-31.jpeg (in main at c01fd44) to convert to a transparent PNG and use as the site icon. Winner = the supplied image. Talent draft updated with lessons and an escape hatch."
+    },
+    {
+      "date": "2026-12-16",
+      "step": "13",
+      "note": "rendering slice built on the run branch without a worktree agent (one script, no logic beyond pixel work), checked visually; design text revised (revision section) because the source is now a raster: no SVG, no animation, colour logo. The logo approval item doubles as the step 12 design-bash approval (operator supplied the logo; one approval instead of an iterative bash) and is the review of the revised design text for the logo. Step 13 stays open until it is approved."
+    },
+    {
+      "date": "2026-12-16",
+      "step": "12",
+      "note": "logo approved without comments; preview processes stopped and socket removed"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "14",
+      "note": "slice 3 committed (74 files, 12185 lines, 9996 in lockfiles); function agent done, 30 tests pass; web 18 unit + script tests, browser and toml checks pass; Large Change asked"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "14",
+      "note": "Large Change approved (74 files, 12185 lines, 9996 in lockfiles); step 14 done"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "15",
+      "note": "step 15 started; inspiration question sent. Note for code-review: review-split counts lockfiles; keep lockfile contents out of reviewer reading"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "15",
+      "note": "operator references read (structure only); round 1 of 4 variants built (design/runs/RUN-Initial/evolve-site/round-1), served at 127.0.0.1:4900, ratings asked"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "15",
+      "note": "round 1: A Drop, B Like, C Like, D Drop (accepted defaults on B,C); comment: like C home, B products, no rounded widgets. Round 2 (E-H) built and asked."
+    },
+    {
+      "date": "2026-12-16",
+      "step": "15",
+      "note": "round 2: E Like, F Neutral, G Love, H Drop; operator stopped with winner G (Hairline). G applied to the Angular site (serif headings, square edges, thin colour band, outlined button, kickers); tests and browser check pass. Step 15 done."
+    },
+    {
+      "date": "2026-12-16",
+      "step": "16",
+      "note": "site design-bash approved after 17 list items (all done); preview server, forwarder and listener stopped, socket removed, subscription cancelled. Site changes: variant G applied, Inter only, About and Contact borderless tables, Products Coming soon plus waitlist form, synthdeck page dropped, 4px corners and softer borders. Operator observation: I had not subscribed to the item list at first and did not update item state until asked."
+    },
+    {
+      "date": "2026-12-16",
+      "step": "17",
+      "note": "documentation committed (8ca5895), written by the orchestrator directly; checkpoint asked"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "17",
+      "note": "documentation approved with no changes to the talent document; completion record: design status done, moved to design/done/, links updated"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "18",
+      "note": "round 1: 2 isolated reviewers (sonnet, security-relevant function) on base 40cd8f7..head 8c5e3b2; lockfile contents excluded from reading"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "18",
+      "note": "round 1 delivered: both reviewers lgtm on 8c5e3b2, no blocking findings; ten defects to fix, rest filed in followups.md"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "run",
+      "note": "synthdeck plan snapshot corrected (rev 8) after it was left at step 9; BUG reports filed to main (8e21c13, 7ab9023) at the operator request; deployment instructions docs/DEPLOYMENT.md and five CI/CD FEATs written"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "18",
+      "note": "fix round done (08114b4): ten defects fixed, all checks pass; confirming review launched (sonnet, one reviewer, base 8c5e3b2)"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "18",
+      "note": "confirming review delivered: lgtm, no blocking finding, one non-blocking real defect (preview env scope in docs) and two follow-up defects; asking the operator (Code Findings)"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "18",
+      "note": "Code Findings table asked (item 01M9ZY3ZW0M71EEKH5QSKHSZ70)"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "18",
+      "note": "Code Findings answered: fix now for all three (rows left at default). fixed in 0a09ba1; second confirming review launched (sonnet, base 08114b4)"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "18",
+      "note": "second confirming review delivered: lgtm, no blocking finding; two small defects open (a test that cannot fail, .env.example wording); asking the operator"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "18",
+      "note": "Code Findings round 2 asked (item 01M9ZYATMNQZCX9QT1P5NQ0EHP)"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "18",
+      "note": "Code Findings round 2 answered: fix now for both (rows left at default). fixed in 656a426; destroy test verified to fail without the cleanup; third confirming review launched (sonnet, base 0a09ba1)"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "18",
+      "note": "third confirming review: lgtm, head 656a426 reviewed, no blocking finding; both round 2 defects fixed. One nit (mockRestore skipped if the assertion throws) saved as follow-up 26"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "rebased onto main 7ab9023 (two design-only commits above the old base); nothing missing; no difference outside design/ between the old and new tips (0 lines), so the review of 656a426 stands; reviewed_head is the new head. Ledger conflicts in replayed commits resolved by dropping the record; logo JPEG add/add resolved to main's identical blob"
+    }
+  ],
+  "next_action": {
+    "step": "19",
+    "text": "presubmit: baseline and presubmit agent, then triage, completion commit and merge approval"
+  }
+}

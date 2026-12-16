@@ -1,0 +1,11 @@
+{
+  "round": 2,
+  "ratings": {
+    "e": "Like",
+    "f": "Neutral",
+    "g": "Love",
+    "h": "Drop"
+  },
+  "next": "Stop (I have a winner)",
+  "comment": "G"
+}

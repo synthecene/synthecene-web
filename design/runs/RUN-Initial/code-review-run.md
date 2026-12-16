@@ -1,0 +1,82 @@
+# Code review, run branch worktree-Initial
+
+## Round 1: head 8c5e3b26075d421886c0c367295e40525b0c850d (base 40cd8f7), two isolated reviewers (sonnet)
+
+Both answered `lgtm`, `reviewed_head` the head sent, no blocking finding. The record check found nothing changed by
+them. Lockfile contents were excluded from their reading.
+
+### Reviewer 1 (web/src, web/scripts, root files): 7 findings, none blocking
+
+* bc-dead-redirect-check (web/scripts/browser-check.mjs): a fetch for the host redirect is never asserted.
+* serve-dist-robustness (web/scripts/serve-dist.mjs): `decodeURIComponent` on a bad escape crashes the server; no
+  message if `dist` is missing; the stub accepts any POST.
+* app-focus-all-navigations (web/src/app/app.ts): focus moves to the h1 after every navigation, including fragment or
+  query changes and re-clicks; the timeout is not cleared on destroy.
+* honeypot-autofill (web/src/app/waitlist/waitlist-form.html): the honeypot input is named `website`, a common
+  autofill target; a filled one makes a real sign-up look like a bot and is answered with success without being stored.
+* email-regex-duplicated: the client and server patterns are copies with no test tying them.
+* render-logo-test-env: the test needs Chromium and is not part of `npm test`; the social card font depends on the
+  machine.
+* check-netlify-coverage: the static check does not cover the build command, cache headers or NODE_VERSION.
+* unused-font-deps: `@fontsource/*` devDependencies are not imported (the fonts are committed).
+
+### Reviewer 2 (netlify/functions, web/public, web config): 7 findings, none blocking
+
+* F1 web/tsconfig.json: no `strict` and no `strictTemplates`.
+* F2 sheets.ts: no timeout on the two calls to Google.
+* F3 ratelimit.ts: the in-memory map never drops keys.
+* F4 handler.ts: requests without the client IP header share one key; failed validations count toward the quota.
+* F5 origin.ts: previews accepted although they have no credentials, so a preview sign-up answers 502; README does not
+  say so.
+* F6 web/public: checked, licences and sizes agree; notes on the ICO size declaration and unused images.
+* F7 handler.ts: checked against the contract, matches; README "about 60 writes per minute" is a loose figure.
+
+### Decision
+
+Real defects, to be fixed in one fix round: honeypot-autofill, serve-dist-robustness (crash on a bad escape),
+app-focus-all-navigations, bc-dead-redirect-check, F1, F2, F3, F5 (document), stale `/products/synthdeck` in the
+source allow-list (from followups), unused-font-deps. Not defects (left, noted in followups.md): the duplicated email
+pattern, the render test's environment, the netlify check coverage, F4, F6, F7, the stub's success answer.
+
+## Confirming review (after the round 1 fix round)
+
+Reviewer: one isolated sonnet reviewer. Base `8c5e3b26075d421886c0c367295e40525b0c850d`, head sent and reviewed
+`08114b4b16857359f0679891a20ba5c9e1ca1ae4` (equal). Record check: branch and worktree unchanged apart from the
+orchestrator's own ledger commit. Status `lgtm`, no blocking finding. All ten defects of round 1 reported fixed.
+
+Finding (non-blocking, a real defect, confirmed by the orchestrator against `origin.ts` line 8 to 17 and `handler.ts`
+line 41):
+
+* **doc-preview-env-scope** (`docs/DEPLOYMENT.md` section 2.2, and `README.md` Deploy step 5): all four variables, `NETLIFY_SITE_NAME`
+  included, are scoped to Production only. On a deploy preview the variable is absent, so the origin check rejects the
+  preview origin and the function answers **403**, before the Sheets code that gives 502. The documents say a preview
+  answers 502, and that the variable lets previews call the function. Both are wrong. Fix: scope `NETLIFY_SITE_NAME`
+  to all contexts (it is not a secret) so that previews pass the origin check and then answer 502 for want of
+  credentials, as written; or say previews answer 403 and drop the claim.
+
+Follow-ups of the reviewer (real defects in this change, saved in `followups.md`):
+
+* BUG: a Google timeout or network error logs `sheets_error 0`, the same code the deployment doc gives to a missing
+  variable (`handler.ts` log line). Log a distinct code, or add the case to the doc.
+* test gap: the new focus rule in `web/src/app/app.ts` has no spec.
+
+Next: the operator is asked (`Code Findings`) whether to fix these now (one more fix round and confirming review) or
+to accept them open.
+
+## Second confirming review (fix of the three defects above)
+
+One isolated sonnet reviewer. Base `08114b4b16857359f0679891a20ba5c9e1ca1ae4`, head sent and reviewed
+`0a09ba1967062422c33c2d6c9e6ca621cc293586` (equal); record check: worktree unchanged apart from the orchestrator's
+ledger commit. Status `lgtm`, no blocking finding. Defects 1 and 2 (preview docs, timeout log code) confirmed fixed;
+the first-navigation and query/fragment focus tests were shown to fail on a regression.
+
+* **F1** (`web/src/app/app.spec.ts` 79 to 85, non-blocking, real; confirmed by the orchestrator): the test "does not move
+  focus after the page is destroyed" passes with or without the `clearTimeout` on destroy: `fixture.destroy()` removes
+  the DOM, so a late timer finds no `main h1`, and `document.body.focus()` does nothing. Fix: spy on
+  `document.querySelector` and assert it is never called for `main h1` after destroy.
+* **Follow-up BUG** (`.env.example` line 1, confirmed): says to set every variable in the Production context, but
+  `NETLIFY_SITE_NAME` now belongs in all contexts. A reader of only that file would get 403 on previews.
+
+## Third confirming review (fix of the two round 2 defects)
+
+One isolated sonnet reviewer. Base `0a09ba1967062422c33c2d6c9e6ca621cc293586`, head sent and reviewed `656a426b6ebbe0b4b99ffebba5d62451d8ecc0bb` (equal to the branch code head; only ledger commits above it). Status `lgtm`, no blocking finding. The destroy test now fails when the `clearTimeout` on destroy is removed (also shown by the orchestrator by removing it); the `.env.example` header matches docs/DEPLOYMENT.md 2.2 and the README. One nit: the spy is not restored if the assertion throws (follow-up 26, not filed).
