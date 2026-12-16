@@ -92,3 +92,5 @@ Round 1: one isolated sonnet reviewer, base `f49aca7`, head `fb2c383c376434d7f98
 * **F5** (no fix needed): the title-width check rests on a measured constant (478 px) with a 6 px tolerance; the orchestrator showed it fails with another font.
 
 Reviewer follow-ups: alert when the waitlist is full (30), no real-Sheets boundary test (31). The sandbox placeholder files are not part of the change.
+
+Confirming review of the fixes F1 and F4 (one isolated sonnet reviewer, base `fb2c383`, head sent and reviewed `2e806300d03738283dbab3d7c219e681ff0540c9`; the worktree held only ledger commits above it): `lgtm`, no blocking finding. Both defects confirmed fixed (every mention of the cap matches the code; the pattern test compares flags). One non-blocking defect, real, confirmed by the orchestrator: two comments in `netlify/functions/lib/sheets.ts` (lines 26 and 85) still say "already holds MAX_ROWS rows" where the code stops at more than MAX_ROWS rows. Follow-up 32. The operator is asked (`Code Findings · Round 3`).

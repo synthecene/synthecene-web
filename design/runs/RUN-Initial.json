@@ -2,7 +2,7 @@
   "schema": "synth-run/1",
   "run": "Initial",
   "title": "Initial Web Portal",
-  "revision": 46,
+  "revision": 47,
   "requests": [
     "design/runs/RUN-Initial/request.md"
   ],
@@ -209,10 +209,10 @@
       "owes": "Triage table round 2: t29, t30, t31"
     },
     {
-      "kind": "agent",
-      "id": "af2acef969b7730f7",
+      "kind": "item",
+      "id": "01MA06B44XHAJCZVWWS0HFPPVN",
       "step": "19",
-      "owes": "confirming code review of the review fixes; base fb2c383c376434d7f984a309faa4e3d66c1584b7, sent head 2e806300d03738283dbab3d7c219e681ff0540c9"
+      "owes": "Code Findings round 3: two comment wordings (fix now or accept open)"
     }
   ],
   "branches": [
@@ -613,6 +613,11 @@
       "date": "2026-12-16",
       "step": "19",
       "note": "confirming review launched (sonnet, base fb2c383, head 2e80630); waiting on it and on the two triage items"
+    },
+    {
+      "date": "2026-12-16",
+      "step": "19",
+      "note": "confirming review af2acef: lgtm, head 2e80630 reviewed, no blocking finding; one comment wording defect left (follow-up 32); Code Findings round 3 asked (item 01MA06B44XHAJCZVWWS0HFPPVN)"
     }
   ],
   "next_action": null
