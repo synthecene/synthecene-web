@@ -299,3 +299,25 @@ Create the Netlify site and attach the four domains with `synthecene.ai` as prim
 private sheet with a `Waitlist` tab and a header row, shared with it as editor; set the four environment variables
 (`GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `WAITLIST_SHEET_ID`, `NETLIFY_SITE_NAME`) in Netlify, scoped as
 above; then check that a deploy preview serves the site and that `GET /.netlify/functions/waitlist` answers 405. The tasks give each step in order, and pass no secrets through synthdeck.
+
+## Revision 2026-12-16: operator-supplied logo
+
+After three evolution rounds the operator stopped the evolutionary-design step ("we're not making any progress") and
+supplied their own logo, `design/synthecene-logo-31.jpeg`: an isometric slice of landscape, a gold mountain above a
+green and teal river valley, whose layers and river form an S, in full colour. This **supersedes** the logo parts above
+(Part 1 Logo, slices 1 and 2, the logo-animation Decision 3, and the gray-only palette):
+
+* **Source of truth** is that image, not an SVG. `web/scripts/render-logo.mjs` converts it to a transparent PNG
+  (flood fill from the edges plus soft-edge unmixing) and renders `favicon.ico` (16, 32, 48), `favicon-32.png`, 64,
+  `apple-touch-icon.png` (180, on white), 192, 512 and a 1200x630 `social-card.png` into `web/public/`, using the headless
+  Chromium that Playwright installs (no image library is needed; `CHROME_PATH` overrides). The transparent logo is
+  `web/public/logo/synthecene-logo.png` (square, 1024 px) and `synthecene-logo-full.png` (2048 px, original framing).
+  The render dependency in slice 2 is therefore Chromium, not `@resvg/resvg-js` and `png-to-ico` (the ICO is packed in
+  the script).
+* **No animation**: a raster logo has none. Decision 3 (play once, then rest) falls away, and with it the logo
+  component's inline SVG, reduced-motion rule and the test that compares markup with an SVG file.
+* **Colour**: the logo is the site's only colour. The site stays white with off-black and gray text; whether it takes
+  one accent from the logo's teal or green is left to the site design-bash. The WCAG contrast rules in Part 2 still hold.
+* **The logo in the navigation** is the PNG at 28 px beside "Synthecene" (alt text empty, as the name is next to it); on
+  the home page it is shown large above the name.
+* The logo evolution rounds are kept in `design/runs/RUN-Initial/evolve-logo/` as the record of the experiment.
