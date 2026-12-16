@@ -33,8 +33,8 @@ browser ──► Netlify CDN ──► static Angular build (index.html + hashe
   `deck.synthecene.ai` is out of scope and only noted in the README.
 * **Routing.** `/`, `/about`, `/products`, `/products/synthdeck`, `/contact`. Netlify rewrites every other path to
   `/index.html` with status 200 (history-API catch-all), and the app shows a short "page not found" view with a link
-  home for unknown routes (marked `noindex`). The soft 404 (status 200) is accepted for this release. `/products/synthedeck`
-  (the brief's spelling) redirects with 301 to `/products/synthdeck`.
+  home for unknown routes (marked `noindex`). The soft 404 (status 200) is accepted for this release. The brief's spelling
+  `/products/synthedeck` is not redirected (Decision 5).
 * **Waitlist.** One form on `/products`, posting JSON to a Netlify Function. The function validates the email, rejects
   bots, and appends a row (timestamp, email, source page) to a Google Sheet using a service account. Secrets are
   Netlify environment variables, never in the repository.
@@ -53,7 +53,7 @@ browser ──► Netlify CDN ──► static Angular build (index.html + hashe
   The design follows both. Domain redirects use Netlify's primary-domain setting
   ([Netlify: domain aliases](https://docs.netlify.com/domains-https/custom-domains/)) with explicit `netlify.toml`
   redirects as a backstop. It departs from the standard only by choosing no server-side rendering (Decision 1).
-* **Decisions 3 to 5 (answered with the findings approval):** 3. Logo animation: plays once then rests, replays on hover or focus. 4. Home page links to Products. 5. The brief's `/products/synthedeck` spelling redirects (301) to `/products/synthdeck`.
+* **Decisions 3 to 5 (answered with the findings approval):** 3. Logo animation: plays once then rests, replays on hover or focus. 4. Home page links to Products. 5. The brief's `/products/synthedeck` spelling is not redirected (operator chose no redirect).
 * **Decisions (answered by the operator after the interview, both left at the recommended default).** 1. A plain SPA, not
   prerendered. 2. The visitor supplies the email only; the function adds a timestamp and the source page.
 * **Estimated size:** 62 files, 3,400 lines (the lockfile and rendered binary assets not counted).
@@ -190,8 +190,7 @@ the whole site gets one after slice 3.
      `command = "npm ci && cd web && npm ci && npm run build"`, `publish = "web/dist/web/browser"`,
      `[functions] directory = "netlify/functions"` with `node_bundler = "esbuild"`, `NODE_VERSION = "22"`. Redirects are
      host-specific (`https://www.synthecene.ai/*`, `https://synthecene.com/*`, `https://www.synthecene.com/*` to
-     `https://synthecene.ai/:splat`, 301, `force = true`), then `/products/synthedeck` to `/products/synthdeck` (301),
-     then the SPA rewrite last. Headers: `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'
+     `https://synthecene.ai/:splat`, 301, `force = true`), then the SPA rewrite last. Headers: `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'
      'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors
      'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests` (`'unsafe-inline'` only for styles, because
      Angular Material injects style elements), `Strict-Transport-Security: max-age=31536000` (no `includeSubDomains`
@@ -281,7 +280,7 @@ of the build check.
 * **real-packages** `ng build` succeeds with no warnings, the output holds no request to another origin (no CDN, font
   or script host), and the build output size is reported.
 * **real-packages** Static check of `netlify.toml`: the SPA rewrite is last, the three alias hosts redirect with 301,
-  `force = true` and keep the path, `/products/synthedeck` redirects with 301, every header listed above is present with
+  `force = true` and keep the path, every header listed above is present with
   the stated value, and the CSP has no `unsafe-inline` for scripts.
 * **real-packages** The built site, served with the `netlify.toml` headers, loads every route with no
   Content-Security-Policy violation in the browser console.
