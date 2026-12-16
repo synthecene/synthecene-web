@@ -50,9 +50,9 @@ browser ──► Netlify CDN ──► static Angular build (index.html + hashe
   [Google: service accounts with OAuth 2.0](https://developers.google.com/identity/protocols/oauth2/service-account).
   The design follows both. Domain redirects use Netlify's primary-domain setting
   ([Netlify: domain aliases](https://docs.netlify.com/domains-https/custom-domains/)) with explicit `netlify.toml`
-  redirects as a backstop. It departs from the standard only by choosing no server-side rendering, see Decision needed 1.
-* **Decisions needed.** 1. Prerender the five routes, or ship a plain SPA. 2. Which fields the waitlist collects.
-  Both are in the decision table sent with this document.
+  redirects as a backstop. It departs from the standard only by choosing no server-side rendering (Decision 1).
+* **Decisions (answered by the operator on 2026-12-16, both at the recommended default).** 1. A plain SPA, not
+  prerendered. 2. The visitor supplies the email only; the function adds a timestamp and the source page.
 * **Estimated size:** 45 files, 2,600 lines (the lockfile and rendered binary assets not counted).
 
 ### Content
@@ -70,7 +70,9 @@ All copy comes from the brief with typos fixed.
   * **synthdeck**: "A human-centered portal for working with your agent swarms." Links to `/products/synthdeck`.
   * **Synthecene services**: "A collection of services and tools that agents can use to build and collaborate at the
     speed of light while being safe and human centered by design."
-  * "Join the waitlist": email field and button. One waitlist for everything.
+  * "Join the waitlist": email field and button. One waitlist for everything. Under the form, one line: "We store your
+    email, the time and the page you signed up from, only to tell you when Synthecene products are ready. Write to
+    info@synthecene.ai to be removed." The README repeats it.
 * **`/products/synthdeck`:** a short page written from `design/what_is_synthecene.md` (what the web console is for:
   structured design interviews, comparison reviews, approvals, reverse centaur tasks, project and roadmap management,
   agent session monitoring, and access to trajectories and ledgers), with the same waitlist form.
@@ -128,7 +130,9 @@ or write to info@synthecene.ai."). Messages are in an `aria-live` region.
 
 ## Part 4: Alternatives
 
-The design follows the established approach, except that Decision needed 1 and 2 are open. Chosen options come first.
+The design follows the established approach. Decisions 1 and 2 are answered; chosen options come first. The operator
+chose the Function plus Google Sheet, redirects to `synthecene.ai`, and one waitlist with three cards in the interview
+on 2026-12-15 (kept in `design/runs/RUN-Initial/interview-notes.md`).
 
 | Alternative | What it would give us | Why it was not selected |
 |---|---|---|
@@ -153,12 +157,14 @@ the whole site gets one after slice 3.
    * `web/logo-preview/index.html`: a throwaway page showing the mark at 16, 32, 64 and 256 px, on white and on dark
      gray, animated and static, with a reduced-motion toggle, for the design-bash. Removed after the logo is approved.
 2. **Render assets and site icon.**
+   * `web/package.json` (minimal, scripts and dev dependencies only: `@resvg/resvg-js` to rasterize SVG and
+     `png-to-ico` to pack the ICO, versions pinned; slice 3 extends this same file with Angular): created in this slice.
    * `web/scripts/render-logo.mjs`: renders the static SVG to `favicon-32.png`, `favicon.ico` (16/32/48),
      `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png` and `social-card.png` (1200x630) in `web/public/`;
      deterministic and re-runnable.
    * `web/public/favicon.svg` (copy of the static mark), `web/public/site.webmanifest`.
 3. **Angular portal and waitlist function.**
-   * `web/package.json`, `web/angular.json`, `web/tsconfig*.json`: Angular workspace with the Material 3 theme.
+   * `web/package.json` (extended), `web/angular.json`, `web/tsconfig*.json`: Angular workspace with the Material 3 theme.
    * `web/src/index.html`: title, description, Open Graph tags, icon links.
    * `web/src/main.ts`, `web/src/app/app.config.ts`, `web/src/app/app.routes.ts`: bootstrap and lazy routes.
    * `web/src/app/shell/`: navigation and layout (`aria-current`, bold current item).
@@ -167,20 +173,38 @@ the whole site gets one after slice 3.
    * `web/src/app/waitlist/waitlist-form.component.ts`, `waitlist.service.ts`: the form and the `fetch` call.
    * `web/src/styles.scss`, `web/src/theme.scss`: palette, type scale, Inter `@font-face`.
    * `web/src/assets/fonts/inter-latin-*.woff2` and its licence file (SIL OFL).
-   * `netlify.toml`: build command, publish dir, domain redirects, SPA rewrite, security headers (CSP allowing only
-     self, `frame-ancestors 'none'`, HSTS, `nosniff`, referrer policy), function config.
+   * `netlify.toml`: `[build] base = "web"`, `command = "npm ci && npm run build"`, `publish = "web/dist/web/browser"`,
+     `[functions] directory = "netlify/functions"`, `node_bundler = "esbuild"` (bundles the function and
+     `google-auth-library`), `NODE_VERSION = "22"`; domain redirects, the SPA rewrite last, and security headers:
+     `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'
+     data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`
+     (`'unsafe-inline'` only for styles, because Angular Material injects style elements), HSTS, `nosniff`,
+     `Referrer-Policy: strict-origin-when-cross-origin`. The function's dependencies live in
+     `netlify/functions/package.json`.
    * `netlify/functions/waitlist.ts`, `netlify/functions/lib/validate.ts`, `netlify/functions/lib/sheets.ts`: the
      function, validation, and the Sheets append with a service-account token.
    * `.env.example`: names of the variables only (`GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`,
      `WAITLIST_SHEET_ID`).
-   * `README.md` (written at update-documentation, step 15), `design/DESIGN.md`.
+   * `README.md` and `design/DESIGN.md` (both written at update-documentation, step 15): `design/DESIGN.md` is the
+     index of the project's designs, with one line on what is built and links to `DESIGN-initial-web-portal.md` and
+     `what_is_synthecene.md`.
 
 ### Waitlist function behaviour
 
-`POST` only (others get 405). JSON body up to 1 KB. `email` is trimmed, lower-cased, at most 254 characters, one `@`,
-a dotted domain. A hidden `website` field must be empty (honeypot); a filled one gets a normal 200 and no row. The
-`Origin` header must be `https://synthecene.ai` or a Netlify deploy-preview host of this site. A cell starting with
-`=`, `+`, `-` or `@` is prefixed with `'` before it is written. Duplicate emails are accepted and appended (no read
+`POST` only (others get 405). JSON body up to 1 KB.
+
+**Request:** `{"email": string, "website": string (honeypot, empty), "source": string (route path such as "/products")}`;
+`source` must be one of `/products`, `/products/synthdeck` and is otherwise stored as `unknown`.
+**Responses** (JSON `{"ok": boolean, "error"?: string}`, generic messages): 200 success (also the honeypot case);
+400 invalid email or malformed body; 403 bad `Origin`; 405 wrong method; 413 body too large; 429 rate limited;
+502 the Sheets append failed.
+
+`email` is trimmed and lower-cased, at most 254 characters, and must match
+`^[a-z0-9][a-z0-9._+-]*@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$` (ASCII only,
+so it cannot start with `=`, `+`, `-` or `@` and holds no quote, space, parenthesis or newline). A hidden `website` field must be empty (honeypot); a filled one gets a normal 200 and no row. The
+`Origin` header must be `https://synthecene.ai` or match `^https://deploy-preview-[0-9]+--<site-name>\.netlify\.app$`
+(the site name is the `NETLIFY_SITE_NAME` setting, a plain name, not a secret). As defence in depth, any
+written cell starting with `=`, `+`, `-` or `@` is prefixed with `'`. Duplicate emails are accepted and appended (no read
 access to the sheet is needed). Errors return a generic JSON message; nothing sensitive is logged. Rate limiting is
 best effort per instance (a small in-memory window); true limits come from Netlify and Google quotas, which the README
 states.
@@ -189,9 +213,12 @@ states.
 
 * **unit** Waitlist validation: accepts `a@b.co`, rejects `a@b`, `a@@b.co`, empty, 255 characters, and an email with a
   newline.
-* **unit** Formula injection: an email value of `=HYPERLINK("http://x")@evil.example` is rejected, and a stored cell
-  that starts with `=`, `+`, `-` or `@` is prefixed with `'` (fails an implementation that only validates the email).
-* **unit** Function handler with a mocked Sheets call: `GET` gives 405, a bad `Origin` gives 403, a filled honeypot
+* **unit** Formula injection: an email value of `=HYPERLINK("http://x")@evil.example` is rejected by the validator
+  with status 400, and the cell writer prefixes any value starting with `=`, `+`, `-` or `@` with `'` (fails an
+  implementation that only validates the email).
+* **unit** Function handler with a mocked Sheets call: `GET` gives 405, an invalid email gives 400 with `ok: false`, an
+  oversize body gives 413, a bad `Origin` gives 403, a deploy-preview `Origin` of this site is accepted, another site's
+  is not, a filled honeypot
   gives 200 and makes no Sheets call, a valid request makes exactly one append with the timestamp, email and source,
   and a Sheets failure gives 502 with no email in the response or log output.
 * **unit** Navigation component: the current route's link is bold and has `aria-current="page"`, and
@@ -204,6 +231,8 @@ states.
   or script host), and the build output size is reported.
 * **real-packages** Static check of `netlify.toml`: the SPA rewrite is last, the three alias hosts redirect with 301 and
   keep the path, and the CSP header has no `unsafe-inline` for scripts.
+* **real-packages** The built site, served with the `netlify.toml` headers, loads every route with no
+  Content-Security-Policy violation in the browser console.
 * **real-packages** Headless-browser run against the built site served with the rewrite: every route loads by direct
   URL, an unknown route shows the not-found view, there are no console errors, and the home page is centered.
 * **operator** Logo design-bash (step 11) and site design-bash (step 14): the operator approves the rendered logo and
